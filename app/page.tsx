@@ -96,32 +96,184 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-24 bg-gradient-to-b from-slate-50 to-white">
-        <div className="max-w-6xl mx-auto px-8 space-y-12">
-          <div className="text-center space-y-4">
-            <h2 className="text-5xl font-black">Vote Naviの5つの機能</h2>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+      <section className="py-32 bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-7xl mx-auto px-8 space-y-24">
+          <div className="text-center space-y-6">
+            <h2 className="text-6xl font-black leading-tight">Vote Naviの5つの機能</h2>
+            <p className="text-2xl text-slate-600 max-w-3xl mx-auto">
               AIと一次情報を組み合わせた、次世代の選挙情報プラットフォーム
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
                 <button
                   key={feature.id}
                   onClick={() => setSelectedFeature(feature.id)}
-                  className="bg-white rounded-3xl p-6 border border-slate-200 hover:shadow-lg hover:border-indigo-300 transition-all text-left space-y-4 group"
+                  className="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-xl hover:border-indigo-300 transition-all text-left space-y-6 group h-full flex flex-col"
                 >
-                  <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
-                    <Icon className="w-6 h-6 text-indigo-600 group-hover:text-white transition-all" />
+                  <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
+                    <Icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-all" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">{feature.title}</h3>
-                  <p className="text-sm text-slate-600">{feature.description}</p>
+                  <div className="space-y-3 flex-1">
+                    <h3 className="text-lg font-black text-slate-900">{feature.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{feature.description}</p>
+                  </div>
+                  <div className="text-indigo-600 font-bold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">
+                    詳しく見る <ChevronRight size={16} />
+                  </div>
                 </button>
               );
             })}
+          </div>
+
+          <div className="space-y-32 py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div className="space-y-8 order-2 lg:order-1">
+                <div className="space-y-4">
+                  <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">1 / 5</p>
+                  <h3 className="text-4xl font-black leading-tight">AIスタンス診断</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed">
+                    「はい」「いいえ」では測れない、あなたの本当の価値観を発見します。日々のニュースへの感想や、理想の社会像を自由に語るだけで、AIが深層にある政治的価値観を抽出。相性の良い政党や候補者を提案します。
+                  </p>
+                </div>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">自然言語処理による深層分析</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">パーソナライズされた政策リコメンド</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">匿名性の高いプライベート診断</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="order-1 lg:order-2">
+                <img src="/feature-diagnosis-showcase.jpg" alt="AI diagnosis interface" className="w-full rounded-3xl shadow-2xl" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">2 / 5</p>
+                  <h3 className="text-4xl font-black leading-tight">政策比較ダッシュボード</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed">
+                    複雑な公約を、わかりやすくデータ化。経済、教育、安保、環境、個人の自由という5つの軸で各党を数値化し、レーダーチャートで比較。主観を排除した「データドリブン」な選挙判断を実現します。
+                  </p>
+                </div>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">5軸レーダーチャート比較</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">政策分野別マッチングランキング</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">時系列での公約変化追跡</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <img src="/feature-policies-showcase.jpg" alt="Policy comparison dashboard" className="w-full rounded-3xl shadow-2xl" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div className="space-y-8 order-2 lg:order-1">
+                <div className="space-y-4">
+                  <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">3 / 5</p>
+                  <h3 className="text-4xl font-black leading-tight">次世代候補者名鑑</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed">
+                    ポスターと選挙公報だけでは知り得ない、候補者の本当の活動を可視化。国会での発言記録、SNSでの発信、支援団体など、すべての情報を一つの画面に集約。デジタル時代の候補者研究を実現します。
+                  </p>
+                </div>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">国会発言データベース連携</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">AIによる政策3行要約</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">SNS公式アカウント集約</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="order-1 lg:order-2">
+                <img src="/feature-candidates-showcase.jpg" alt="Candidate profiles" className="w-full rounded-3xl shadow-2xl" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div className="space-y-8">
+                <div className="space-y-4">
+                  <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">4 / 5</p>
+                  <h3 className="text-4xl font-black leading-tight">一次情報モード</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed">
+                    メディアの解釈を通さない、本物の情報源にアクセス。官報、政党が発行した公式マニフェスト、国会の生中継アーカイブをダイレクトに提供。解釈はあなた自身で。最強の情報リテラシーを実現します。
+                  </p>
+                </div>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">マニフェスト原文ビューア</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">国会中継タイムスタンプ検索</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">用語解説ポップアップ</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <img src="/feature-sources-showcase.jpg" alt="Primary sources interface" className="w-full rounded-3xl shadow-2xl" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <div className="space-y-8 order-2 lg:order-1">
+                <div className="space-y-4">
+                  <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">5 / 5</p>
+                  <h3 className="text-4xl font-black leading-tight">選挙区自動判定システム</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed">
+                    GPSで現在地を取得し、瞬時に選挙区を判定。複雑な区割り変更や飛び地にも完全対応。判定後は、その選挙区の候補者一覧に直結。投票所までのルート検索も可能です。
+                  </p>
+                </div>
+                <ul className="space-y-4">
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">リアルタイムGPS測位</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">新旧区割りの自動照合</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">期日前投票所への最短ルート検索</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="order-1 lg:order-2">
+                <img src="/feature-district-showcase.jpg" alt="Election district detection" className="w-full rounded-3xl shadow-2xl" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
