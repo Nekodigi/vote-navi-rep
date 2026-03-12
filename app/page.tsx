@@ -4,6 +4,17 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BarChart2, Bell, ChevronRight, ArrowRight, Sparkles, Users, Columns, FileText, MapIcon, CheckCircle2 } from 'lucide-react';
 
+const getFeatureLink = (featureId) => {
+  const linkMap = {
+    'stance': '/diagnosis',
+    'dashboard': '/policies',
+    'candidates': '/candidates',
+    'raw': '/sources',
+    'district': '/district'
+  };
+  return linkMap[featureId] || '/';
+};
+
 const BackgroundDecorative = () => (
   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
     <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
@@ -73,7 +84,7 @@ export default function Home() {
             </h1>
           </div>
           <p className="text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で選挙を選ぶ。
+            AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で投票を選ぶ。
           </p>
           <div className="flex gap-4 pt-4 justify-center">
             <Link
@@ -142,7 +153,14 @@ export default function Home() {
                 ))}
               </div>
               <div className="flex gap-4 pt-4">
-                <Link href={`/${feature.id === 'stance' ? 'diagnosis' : feature.id === 'dashboard' ? 'policies' : feature.id === 'candidates' ? 'candidates' : feature.id === 'raw' ? 'sources' : 'district'}`} className="flex-1 px-6 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-center hover:scale-105 transition-all">
+                <Link 
+                  href={getFeatureLink(feature.id)} 
+                  className="flex-1 px-6 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-center hover:scale-105 transition-all"
+                  onClick={(e) => {
+                    // Ensure link navigation happens properly
+                    e.currentTarget.focus();
+                  }}
+                >
                   この機能を利用する
                 </Link>
                 <button onClick={() => setSelectedFeature(null)} className="flex-1 px-6 py-4 bg-slate-100 text-slate-900 rounded-2xl font-bold hover:bg-slate-200 transition-all">
