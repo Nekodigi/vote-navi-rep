@@ -11,18 +11,19 @@ import {
   ShieldCheck, Map as MapIcon, Calendar, Search, ExternalLink, Info
 } from 'lucide-react';
 
-// Firebase configuration
+// Firebase configuration - will be initialized in useEffect
+let app;
+let auth;
+let db;
+
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyBSXot0R8EVkQ11tKS7vK952lw2v0McVqM",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "jissen-program02.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "jissen-program02",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "jissen-program02.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "364385597506",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:364385597506:web:a0ab33cd5b2a134a4e95db",
 };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
 
 // Party Data
 const initialParties = [
@@ -90,8 +91,16 @@ const App = () => {
   const [parties, setParties] = useState(initialParties);
 
   useEffect(() => {
-    const initAuth = async () => {
+    const initFirebaseAndAuth = async () => {
       try {
+        // Initialize Firebase only once
+        if (!app) {
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+        }
+
+        // Initialize auth
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
@@ -99,7 +108,7 @@ const App = () => {
         }
       } catch (error) { console.error("Auth Error:", error); }
     };
-    initAuth();
+    initFirebaseAndAuth();
     const unsubscribe = onAuthStateChanged(auth, setUser);
     return () => unsubscribe();
   }, []);
@@ -1090,7 +1099,7 @@ const App = () => {
                         disabled={isDetecting}
                         className="px-16 py-6 bg-indigo-600 text-white rounded-[32px] font-black text-2xl hover:scale-105 disabled:bg-slate-300 transition-all"
                       >
-                        {isDetecting ? '検出中...' : '位置情報を共有'}
+                        {isDetecting ? '検��中...' : '位置情報を共有'}
                       </button>
                       <p className="text-slate-400 font-bold text-sm">
                         プライバシーが保護されます。<br />
