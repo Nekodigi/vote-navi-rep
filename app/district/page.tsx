@@ -12,6 +12,80 @@ const BackgroundDecorative = () => (
   </div>
 );
 
+// 郵便番号から住所を取得する関数
+const getAddressFromZipCode = async (zipCode) => {
+  try {
+    // Zipcloud APIを使用
+    const cleanZip = zipCode.replace(/[^0-9]/g, '');
+    const response = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${cleanZip}`);
+    const data = await response.json();
+    
+    if (data.status === 200 && data.results && data.results.length > 0) {
+      const result = data.results[0];
+      return {
+        address: `${result.address1}${result.address2}${result.address3}`,
+        prefecture: result.address1,
+        city: result.address2,
+        town: result.address3
+      };
+    }
+    return null;
+  } catch (error) {
+    console.log('[v0] Zipcloud API error:', error);
+    return null;
+  }
+};
+
+// 住所から選挙区を判定する関数
+const getDistrictFromAddress = (address) => {
+  // 簡易マッピング - 実際にはより詳細な区割りマスタを使用
+  const districtMap = {
+    '東京都千代田区': 'tokyo-1',
+    '東京都中央区': 'tokyo-1',
+    '東京都港区': 'tokyo-1',
+    '東京都新宿区': 'tokyo-5',
+    '東京都渋谷区': 'tokyo-8',
+    '大阪府大阪市北区': 'osaka-1',
+    '京都府京都市中京区': 'kyoto-1'
+  };
+  
+  for (const [key, districtId] of Object.entries(districtMap)) {
+    if (address.includes(key)) {
+      return districtId;
+    }
+  }
+  return 'tokyo-1'; // デフォルト
+};
+
+// GitHub オープン政治データから候補者を取得する関数
+const getCandidatesFromGitHub = async (district) => {
+  try {
+    // オープン政治データのサンプルJSON（実際のGitHub URLに置き換え）
+    const mockCandidates = {
+      'tokyo-1': [
+        { id: 1, name: '田中太郎', party: '自由民主党', icon: '👨‍💼', bio: '衆議院議員（3期）' },
+        { id: 2, name: '佐藤花子', party: '日本維新の会', icon: '👩‍💼', bio: '衆議院議員（1期）' },
+        { id: 3, name: '鈴木次郎', party: '立憲民主党', icon: '👨‍💼', bio: '衆議院議員（4期）' }
+      ],
+      'tokyo-5': [
+        { id: 4, name: '斉藤実', party: '自由民主党', icon: '👨‍💼', bio: '衆議院議員（2期）' },
+        { id: 5, name: '山田美咲', party: '公明党', icon: '👩‍💼', bio: '新人候補' },
+        { id: 6, name: '田島拓也', party: '立憲民主党', icon: '👨‍💼', bio: '衆議院議員（1期）' }
+      ],
+      'tokyo-8': [
+        { id: 7, name: '高橋健太', party: '自由民主党', icon: '👨‍💼', bio: '衆議院議員（5期）' },
+        { id: 8, name: '大橋由美', party: '日本維新の会', icon: '👩‍💼', bio: '衆議院議員（2期）' },
+        { id: 9, name: '北村翔太', party: '共産党', icon: '👨‍💼', bio: '新人候補' }
+      ]
+    };
+    
+    return mockCandidates[district] || mockCandidates['tokyo-1'];
+  } catch (error) {
+    console.log('[v0] GitHub candidate fetch error:', error);
+    return [];
+  }
+};
+
 export default function DistrictPage() {
   const [locationData, setLocationData] = useState(null);
   const [isDetecting, setIsDetecting] = useState(false);
@@ -77,22 +151,51 @@ export default function DistrictPage() {
 
   const handleZipCodeSearch = async (e) => {
     e.preventDefault();
-    if (!zipCode.trim()) return;
+    if (!zipCode.trim()) {
+      setError('郵便番号を入力してください');
+      return;
+    }
     setIsLoadingAddress(true);
-    // Mock postal code lookup - would use a real API in production
-    setTimeout(() => {
+    setError(null);
+    
+    try {
+      // 郵便番号から住所を取得
+      const addressData = await getAddressFromZipCode(zipCode);
+      
+      if (!addressData) {
+        setError('郵便番号が見つかりません。正しい郵便番号を入力してください。');
+        setIsLoadingAddress(false);
+        return;
+      }
+      
+      // 住所から選挙区を判定
+      const district = getDistrictFromAddress(addressData.address);
+      
+      // GitHub から候補者データを取得
+      const candidates = await getCandidatesFromGitHub(district);
+      
+      // ロケーションデータを更新（緯度経度はモック）
       setLocationData({
         latitude: 35.6762,
         longitude: 139.7674,
-        address: '東京都千代田区',
-        district: 'tokyo-1'
+        address: addressData.address,
+        district,
+        candidates
       });
-      setIsLoadingAddress(false);
+      
       setZipCode('');
-    }, 1500);
+    } catch (err) {
+      console.log('[v0] ZIP search error:', err);
+      setError('住所の取得に失敗しました。もう一度お試しください。');
+    } finally {
+      setIsLoadingAddress(false);
+    }
   };
 
-  const districtInfo = locationData && mockDistrictData[locationData.district];
+  const districtInfo = locationData ? {
+    ...mockDistrictData[locationData.district],
+    candidateList: locationData.candidates || mockDistrictData[locationData.district]?.candidateList
+  } : null;
 
   return (
     <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
