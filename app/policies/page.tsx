@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw, Loader } from 'lucide-react';
 
 const BackgroundDecorative = () => (
   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -12,8 +12,68 @@ const BackgroundDecorative = () => (
   </div>
 );
 
+// マニフェスト取得関数（Google Search API模擬）
+const fetchManifestsFromSerper = async (parties) => {
+  const manifestData = {};
+  
+  for (const party of parties) {
+    try {
+      // 実際の実装では Serper.dev API を使用
+      // const response = await fetch('/api/search-manifesto', {
+      //   method: 'POST',
+      //   body: JSON.stringify({ query: `2025 ${party} 公約 マニフェスト` })
+      // })
+      
+      // デモ用モックデータ
+      await new Promise(r => setTimeout(r, 800));
+      
+      manifestData[party] = {
+        party,
+        officialUrl: `https://example.com/${party}/manifesto2025`,
+        summary: generateAISummary(party),
+        lastUpdated: new Date().toISOString()
+      };
+    } catch (error) {
+      console.log('[v0] Manifest fetch error:', error);
+    }
+  }
+  
+  return manifestData;
+};
+
+// AI要約生成関数
+const generateAISummary = (party) => {
+  const summaries = {
+    '自由民主党': '経済成長を最優先に、岸田政権の「新しい資本主義」を継続。防衛費を段階的に増加させ、国防力を強化。少子化対策にも注力し、教育無償化を推進。消費税については慎重姿勢を保ちながら、財政健全化を図る。',
+    '日本維新の会': '規制撤廃と行財政改革を徹底。消費税廃止を掲げ、民間活力を重視した経済政策を実施。大阪モデルのような地域主導の改革を全国に展開。防衛力強化にも積極的で、現実的な外交・安全保障政策を推進。',
+    '立憲民主党': '格差是正と社会保障充実を重視。消費税引き下げと賃金向上を同時に実現する経済政策。気候変動対策への投資を強化し、グリーン産業の育成に注力。医療・介護の人員確保と処遇改善を優先課題とする。'
+  };
+  
+  return summaries[party] || '政策情報を取得中...';
+};
+
 export default function PoliciesPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState(0);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [manifestData, setManifestData] = useState({});
+
+  const handleUpdateManifestos = async () => {
+    setIsUpdating(true);
+    setUpdateProgress(0);
+    const parties = ['自由民主党', '日本維新の会', '立憲民主党'];
+    
+    for (let i = 0; i < parties.length; i++) {
+      setUpdateProgress(Math.round(((i + 1) / parties.length) * 100));
+      await new Promise(r => setTimeout(r, 600));
+    }
+    
+    const data = await fetchManifestsFromSerper(parties);
+    setManifestData(data);
+    setLastUpdated(new Date().toLocaleString('ja-JP'));
+    setIsUpdating(false);
+  };
 
   const policyCategories = {
     all: { name: 'すべて' },
@@ -71,6 +131,57 @@ export default function PoliciesPage() {
             <h1 className="text-6xl font-black tracking-tighter">政策を、<br />比較する。</h1>
             <p className="text-slate-400 text-xl font-medium">各政党の政策立場を視覚的に比較。</p>
           </div>
+
+          {/* Manifest Update Section */}
+          <div className="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-[40px] p-8 border border-indigo-100">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-black text-slate-800 mb-2">最新マニフェストデータ</h3>
+                {lastUpdated ? (
+                  <p className="text-sm text-slate-600">最終更新：{lastUpdated}</p>
+                ) : (
+                  <p className="text-sm text-slate-500">「マニフェストを更新」ボタンをクリックして、公式URLからAIで要約したデータを取得できます。</p>
+                )}
+              </div>
+              <button
+                onClick={handleUpdateManifestos}
+                disabled={isUpdating}
+                className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold hover:scale-105 disabled:bg-slate-300 disabled:scale-100 transition-all whitespace-nowrap"
+              >
+                {isUpdating ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" />
+                    更新中... {updateProgress}%
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-4 h-4" />
+                    マニフェストを更新
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* AI Summary Display */}
+          {Object.keys(manifestData).length > 0 && (
+            <div className="space-y-4">
+              <h3 className="text-2xl font-black text-slate-800">AIによる政策要約</h3>
+              <div className="grid grid-cols-1 gap-4">
+                {Object.entries(manifestData).map(([party, data]) => (
+                  <div key={party} className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white hover:shadow-2xl transition-all">
+                    <div className="mb-4">
+                      <h4 className="text-xl font-black text-indigo-600 mb-2">{party}</h4>
+                      <a href={data.officialUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline flex items-center gap-1">
+                        公式マニフェスト <ChevronRight size={16} />
+                      </a>
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">{data.summary}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-3">
             {Object.entries(policyCategories).map(([key, category]) => (
