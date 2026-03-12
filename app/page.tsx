@@ -1,31 +1,15 @@
 'use client';
 
+'use client';
+
 import React, { useState, useEffect } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import Link from 'next/link';
 import { 
   BarChart2, Bell, ChevronRight, ArrowRight, Sparkles, Navigation, 
   Activity, Fingerprint, Loader2, Menu, X, FileText,
   Eye, Users, Columns, MousePointer2, CheckCircle2, 
   ShieldCheck, Map as MapIcon, Calendar, Search, ExternalLink, Info
 } from 'lucide-react';
-
-// Firebase configuration - will be initialized in useEffect
-let app, auth, db;
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBSXot0R8EVkQ11tKS7vK952lw2v0McVqM",
-  authDomain: "jissen-program02.firebaseapp.com",
-  projectId: "jissen-program02",
-  storageBucket: "jissen-program02.firebasestorage.app",
-  messagingSenderId: "364385597506",
-  appId: "1:364385597506:web:a0ab33cd5b2a134a4e95db",
-  measurementId: "G-XR1PB6BGM3"
-};
-
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'vote-navi-2026';
-const apiKey = "";
 
 // Party Data
 const initialParties = [
@@ -54,32 +38,38 @@ const featureDetails = {
   district: {
     title: "選挙区自動判定システム",
     fullDescription: "GPSと最新の国土地理院データを組み合わせ、あなたが今立っている場所がどの選挙区に属するかを瞬時に判定します。区割りの変更や、複雑な『飛び地』にも完全対応。判定後は、その選挙区の候補者一覧へダイレクトにアクセス可能です。",
-    features: ["リアルタイムGPS測位", "新旧区割りの自動照合", "期日前投票所への最短ルート検索"]
+    features: ["リアルタイムGPS測位", "新旧区割りの自動照合", "期日前投票所への最短ルート検索"],
+    link: "/district"
   },
   candidates: {
     title: "次世代候補者名鑑",
     fullDescription: "ポスターや選挙公報の枠を超え、候補者のデジタル活動を網羅的に可視化。過去の議会発言、SNSでの発信頻度、主要な支援団体、そしてAIによる活動スタイル分析をワンストップで確認できます。",
-    features: ["国会発言データベース連携", "AIによる政策3行要約", "SNS公式アカウント集約"]
+    features: ["国会発言データベース連携", "AIによる政策3行要約", "SNS公式アカウント集約"],
+    link: "/candidates"
   },
   raw: {
     title: "一次情報（Raw Source）モード",
     fullDescription: "情報のバイアスを極限まで排除するための、上級者向けモードです。メディアによる要約を一切通さず、官報や政党が発行した原文、国会の生中継アーカイブにのみ焦点を当てます。AIは翻訳と用語解説の補助のみを行い、解釈はあなたに委ねられます。",
-    features: ["マニフェスト原文ビューア", "国会中継タイムスタンプ検索", "用語解説ポップアップ"]
+    features: ["マニフェスト原文ビューア", "国会中継タイムスタンプ検索", "用語解説ポップアップ"],
+    link: "/sources"
   },
   dashboard: {
     title: "政策比較ダッシュボード",
     fullDescription: "各党の複雑な公約を独自の多次元アルゴリズムで解析。経済、教育、安保、環境、個人の自由といった共通の軸で数値を算出し、マトリックス形式で比較します。主観を排し、純粋な『データ』として各党のスタンスを比較できます。",
-    features: ["5軸レーダーチャート比較", "政策分野別マッチングランキング", "時系列での公約変化追跡"]
+    features: ["5軸レーダーチャート比較", "政策分野別マッチングランキング", "時系列での公約変化追跡"],
+    link: "/policies"
   },
   stance: {
     title: "AIスタンス診断（Value Fingerprint）",
     fullDescription: "既存の『はい/いいえ』で答える診断とは異なり、あなたの自然な言葉をAIが深く読み取ります。日々のニュースへの感想や、理想の社会像を語るだけで、あなたの深層にある政治的価値観を抽出し、相性の良い政党や候補者を提案します。",
-    features: ["自然言語処理による深層分析", "パーソナライズされた政策リコメンド", "匿名性の高いプライベート診断"]
+    features: ["自然言語処理による深層分析", "パーソナライズされた政策リコメンド", "匿名性の高いプライベート診断"],
+    link: "/diagnosis"
   },
   reminder: {
     title: "スマート投票リマインダー",
     fullDescription: "投票日を忘れることはもうありません。お住まいの地域の投票日、期日前投票の開始、空いている時間帯の予測、そして投票に行くことで社会がどう変わるかのシミュレーションをパーソナライズして配信。一票の価値を最大化します。",
-    features: ["混雑予測カレンダー", "激戦区アラート通知", "投票完了スタンプ（記念デジタルアート）"]
+    features: ["混雑予測カレンダー", "激戦区アラート通知", "投票完了スタンプ（記念デジタルアート）"],
+    link: "/"
   }
 };
 
@@ -104,30 +94,8 @@ const App = () => {
   const [districtError, setDistrictError] = useState(null);
 
   useEffect(() => {
-    const initFirebaseAndAuth = async () => {
-      try {
-        if (!app) {
-          app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-        }
-        
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (error) { 
-        console.error("Auth Error:", error); 
-      }
-    };
-    
-    initFirebaseAndAuth();
-    
-    if (auth) {
-      const unsubscribe = onAuthStateChanged(auth, setUser);
-      return () => unsubscribe();
-    }
+    // Mock user initialization - skip Firebase auth
+    setUser({ uid: 'mock-user-' + Math.random().toString(36).substr(2, 9), isAnonymous: true });
   }, []);
 
   const handleDiagnosis = async () => {
@@ -198,15 +166,23 @@ const App = () => {
               </div>
             </div>
 
-            <button 
-              onClick={() => {
-                setSelectedFeature(null);
-                if (selectedFeature === 'stance') setActiveTab('diagnosis');
-              }}
-              className="w-full py-6 bg-indigo-600 text-white rounded-3xl font-black text-xl hover:scale-[1.02] transition-all shadow-xl shadow-indigo-200"
-            >
-              {selectedFeature === 'stance' ? '診断を試してみる' : 'この機能を利用する'}
-            </button>
+            {selectedFeature === 'stance' ? (
+              <Link
+                href="/diagnosis"
+                onClick={() => setSelectedFeature(null)}
+                className="block w-full py-6 bg-indigo-600 text-white rounded-3xl font-black text-xl hover:scale-[1.02] transition-all shadow-xl shadow-indigo-200 text-center"
+              >
+                診断を試してみる
+              </Link>
+            ) : (
+              <Link
+                href={featureDetails[selectedFeature]?.link || '/'}
+                onClick={() => setSelectedFeature(null)}
+                className="block w-full py-6 bg-indigo-600 text-white rounded-3xl font-black text-xl hover:scale-[1.02] transition-all shadow-xl shadow-indigo-200 text-center"
+              >
+                この機能を利用する
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -249,9 +225,9 @@ const App = () => {
   );
 
   // -------------------------------------------------------------------------
-  // Feature HUB Page (Full Space Usage)
+  // Landing Page - ALWAYS SHOW THIS
   // -------------------------------------------------------------------------
-  if (activeTab === 'onboarding') {
+  {
     return (
       <div className="min-h-screen text-slate-900 bg-white selection:bg-indigo-100 relative">
         <BackgroundDecorative />
@@ -634,7 +610,7 @@ const App = () => {
         </div>
       </section>
     </div>
-  );
+  }
 };
 
 export default App;
