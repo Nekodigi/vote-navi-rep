@@ -13,11 +13,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Call Vertex AI to analyze stance
-    const scores = await analyzeStance(userInput);
+    const userScores = await analyzeStance(userInput);
 
     return NextResponse.json({
       success: true,
-      scores,
+      userScores,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

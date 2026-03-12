@@ -10,12 +10,17 @@ import {
 } from 'lucide-react';
 
 // Firebase configuration
-const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+const firebaseConfig = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+};
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const appId = typeof __app_id !== 'undefined' ? __app_id : 'vote-navi-2026';
-const apiKey = ""; // Provided at runtime
 
 // Party Data
 const initialParties = [
@@ -100,37 +105,34 @@ const App = () => {
   const handleDiagnosis = async () => {
     if (!userInput.trim()) return;
     setIsAnalyzing(true);
-    const systemPrompt = `Analyze user's political values and score 1-10 in JSON: {"economy":0,"education":0,"security":0,"environment":0,"freedom":0}`;
     
-    const attemptCall = async (retryCount = 0) => {
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: userInput }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-        const result = await response.json();
-        const userScores = JSON.parse(result.candidates[0].content.parts[0].text);
-        
-        const scoredParties = parties.map(party => {
-          let dist = 0;
-          Object.keys(userScores).forEach(k => dist += Math.pow(userScores[k] - (party.scores[k] || 5), 2));
-          const matchRate = Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(dist) / Math.sqrt(81 * 5)) * 100)));
-          return { ...party, matchRate };
-        }).sort((a, b) => b.matchRate - a.matchRate);
-
-        setDiagnosisResult({ userScores, scoredParties });
-        setIsAnalyzing(false);
-      } catch (error) {
-        if (retryCount < 5) setTimeout(() => attemptCall(retryCount + 1), Math.pow(2, retryCount) * 1000);
-        else setIsAnalyzing(false);
+    try {
+      const response = await fetch('/api/diagnosis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userInput })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
       }
-    };
-    attemptCall();
+      
+      const { userScores } = await response.json();
+      
+      const scoredParties = parties.map(party => {
+        let dist = 0;
+        Object.keys(userScores).forEach(k => dist += Math.pow(userScores[k] - (party.scores[k] || 5), 2));
+        const matchRate = Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(dist) / Math.sqrt(81 * 5)) * 100)));
+        return { ...party, matchRate };
+      }).sort((a, b) => b.matchRate - a.matchRate);
+
+      setDiagnosisResult({ userScores, scoredParties });
+      setIsAnalyzing(false);
+    } catch (error) {
+      console.error('Diagnosis error:', error);
+      setIsAnalyzing(false);
+      alert('診断に失敗しました。もう一度お試しください。');
+    }
   };
 
   // -------------------------------------------------------------------------

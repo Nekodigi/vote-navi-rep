@@ -34,7 +34,7 @@ interface PoliticalScores {
 export async function analyzeStance(userInput: string): Promise<PoliticalScores> {
   try {
     const model = vertexAI.getGenerativeModel({
-      model: 'gemini-pro',
+      model: 'gemini-2.0-flash',
     });
 
     const systemPrompt = `You are a political analysis AI. Analyze the user's input and score their political values on a scale of 1-10 in each category:
@@ -89,7 +89,7 @@ Respond ONLY with valid JSON object with these 5 fields, each with a value betwe
 export async function generatePolicySummary(policyText: string): Promise<string> {
   try {
     const model = vertexAI.getGenerativeModel({
-      model: 'gemini-pro',
+      model: 'gemini-2.0-flash',
     });
 
     const request = {
@@ -126,7 +126,7 @@ Respond only with the 3-line summary in Japanese.`,
 export async function analyzeCandidateActivity(candidateProfile: string): Promise<string> {
   try {
     const model = vertexAI.getGenerativeModel({
-      model: 'gemini-pro',
+      model: 'gemini-2.0-flash',
     });
 
     const request = {
