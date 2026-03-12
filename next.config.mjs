@@ -6,6 +6,16 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    turbo: {
+      resolveAlias: {
+        '@': './app',
+      },
+    },
+  },
+  turbopack: {
+    root: '.',
+  },
 }
 
 export default nextConfig
