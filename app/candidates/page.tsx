@@ -37,6 +37,7 @@ export default function CandidatesPage() {
 
       <main className="max-w-4xl mx-auto px-8 py-24">
         {!selectedCandidate ? (
+          // 候補者リスト表示
           <div className="space-y-12">
             <div className="space-y-6">
               <h1 className="text-6xl font-black tracking-tighter">候補者を、<br />知る。</h1>
@@ -91,7 +92,9 @@ export default function CandidatesPage() {
                 <p className="text-slate-500">候補者データはまだ利用できません</p>
               </div>
             )}
+          </div>
         ) : (
+          // 候補者詳細表示
           <div className="animate-in slide-in-from-bottom-12 duration-700 space-y-8">
             <button
               onClick={() => setSelectedCandidate(null)}

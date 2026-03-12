@@ -37,17 +37,26 @@ export function useRealtimeData<T>(
         .select('*')
 
       if (fetchError) {
-        console.error(`[v0] Fetch error for ${table}:`, fetchError)
-        throw fetchError
+        console.warn(`[v0] Fetch error for ${table}:`, fetchError.message)
+        // Supabaseが設定されていない場合はデフォルト状態で継続
+        if (fetchError.message.includes('Failed to fetch') || fetchError.message.includes('CORS')) {
+          console.warn(`[v0] Supabase not initialized for ${table}. Using empty data.`)
+          setData([])
+          setError('Supabaseが設定されていません')
+        } else {
+          throw fetchError
+        }
+      } else {
+        setData(fetchedData as T[])
+        setError(null)
+        console.log(`[v0] Loaded ${fetchedData?.length || 0} records from ${table}`)
       }
-
-      setData(fetchedData as T[])
-      setError(null)
-      console.log(`[v0] Loaded ${fetchedData?.length || 0} records from ${table}`)
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'データ取得エラー'
+      console.warn(`[v0] Error fetching ${table}:`, errorMessage)
+      // エラーが発生してもアプリをクラッシュさせない
+      setData([])
       setError(errorMessage)
-      console.error(`[v0] Error fetching ${table}:`, errorMessage)
     } finally {
       setLoading(false)
     }
@@ -59,57 +68,64 @@ export function useRealtimeData<T>(
 
     fetchData()
 
-    // リアルタイム購読を設定
-    const channel = supabase
-      .channel(`public:${table}:realtime`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: table,
-        },
-        (payload: any) => {
-          console.log(`[v0] Realtime update on ${table}:`, payload.eventType)
-          setIsSyncing(true)
+    // リアルタイム購読を設定（Supabaseが設定されている場合のみ）
+    try {
+      const channel = supabase
+        .channel(`public:${table}:realtime`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: table,
+          },
+          (payload: any) => {
+            console.log(`[v0] Realtime update on ${table}:`, payload.eventType)
+            setIsSyncing(true)
 
-          setData((prevData) => {
-            let newData: T[]
+            setData((prevData) => {
+              let newData: T[]
 
-            if (payload.eventType === 'DELETE') {
-              newData = prevData.filter(
-                (item: any) => item.id !== payload.old.id
-              )
-              console.log(`[v0] Deleted record from ${table}`)
-            } else if (payload.eventType === 'INSERT') {
-              newData = [...prevData, payload.new as T]
-              console.log(`[v0] Inserted record to ${table}`)
-            } else if (payload.eventType === 'UPDATE') {
-              newData = prevData.map((item: any) =>
-                item.id === payload.new.id ? (payload.new as T) : item
-              )
-              console.log(`[v0] Updated record in ${table}`)
-            } else {
-              newData = prevData
-            }
+              if (payload.eventType === 'DELETE') {
+                newData = prevData.filter(
+                  (item: any) => item.id !== payload.old.id
+                )
+                console.log(`[v0] Deleted record from ${table}`)
+              } else if (payload.eventType === 'INSERT') {
+                newData = [...prevData, payload.new as T]
+                console.log(`[v0] Inserted record to ${table}`)
+              } else if (payload.eventType === 'UPDATE') {
+                newData = prevData.map((item: any) =>
+                  item.id === payload.new.id ? (payload.new as T) : item
+                )
+                console.log(`[v0] Updated record in ${table}`)
+              } else {
+                newData = prevData
+              }
 
-            setTimeout(() => setIsSyncing(false), 500)
-            return newData
-          })
-        }
-      )
-      .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR') {
-          setError('リアルタイム接続エラー')
-        }
-        console.log(`[v0] Channel status for ${table}:`, status)
-      })
+              setTimeout(() => setIsSyncing(false), 500)
+              return newData
+            })
+          }
+        )
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR') {
+            console.warn(`[v0] Channel error for ${table}`)
+            setError('リアルタイム接続エラー')
+          }
+          console.log(`[v0] Channel status for ${table}:`, status)
+        })
 
-    channelRef.current = channel
+      channelRef.current = channel
+    } catch (err) {
+      console.warn(`[v0] Failed to setup realtime for ${table}:`, err)
+    }
 
     return () => {
-      supabase.removeChannel(channel)
-      channelRef.current = null
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current)
+        channelRef.current = null
+      }
     }
   }, [table, fetchData, supabase, enabled])
 

@@ -24,20 +24,78 @@ export function DataSyncDashboard() {
   const fetchSyncStatus = async () => {
     try {
       const response = await fetch('/api/sync/status')
+      
+      if (!response.ok) {
+        console.warn('[v0] Sync status API returned non-200 status:', response.status)
+        setSyncStatus([
+          {
+            source: 'Supabase接続',
+            status: 'error',
+            message: 'インテグレーション設定が必要です',
+          }
+        ])
+        setIsLoading(false)
+        return
+      }
+
+      const contentType = response.headers.get('content-type')
+      if (!contentType || !contentType.includes('application/json')) {
+        console.warn('[v0] Sync status returned non-JSON response')
+        setSyncStatus([
+          {
+            source: 'Supabase接続',
+            status: 'error',
+            message: 'Supabase設定をしてください',
+          }
+        ])
+        setIsLoading(false)
+        return
+      }
+
       const data = await response.json()
 
       if (data.success && data.sources) {
         setSyncStatus(data.sources)
+      } else {
+        setSyncStatus([
+          {
+            source: 'データ同期',
+            status: 'idle',
+            message: 'インテグレーション設定後に利用可能',
+          }
+        ])
       }
     } catch (error) {
-      console.error('[v0] Failed to fetch sync status:', error)
+      console.warn('[v0] Failed to fetch sync status:', error instanceof Error ? error.message : 'Unknown error')
+      setSyncStatus([
+        {
+          source: 'データ同期',
+          status: 'error',
+          message: 'Supabaseインテグレーションが必要です',
+        }
+      ])
     } finally {
       setIsLoading(false)
     }
   }
 
   if (isLoading) {
-    return <div className="text-slate-500 text-sm">読み込み中...</div>
+    return (
+      <div className="space-y-3">
+        <div className="animate-pulse">
+          <div className="h-12 bg-slate-200 rounded-lg"></div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!syncStatus || syncStatus.length === 0) {
+    return (
+      <div className="p-4 bg-slate-50 rounded-lg text-slate-600 text-sm">
+        <p className="font-bold mb-1">データ同期メッセージ:</p>
+        <p>Supabaseインテグレーションを設定してください。設定メニュー &gt; Connect から追加できます。</p>
+      </div>
+    )
   }
 
   return (
