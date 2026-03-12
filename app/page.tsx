@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken } from 'firebase/auth';
@@ -9,13 +11,21 @@ import {
   ShieldCheck, Map as MapIcon, Calendar, Search, ExternalLink, Info
 } from 'lucide-react';
 
-// Firebase configuration
-const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+// Firebase configuration - will be initialized in useEffect
+let app, auth, db;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSXot0R8EVkQ11tKS7vK952lw2v0McVqM",
+  authDomain: "jissen-program02.firebaseapp.com",
+  projectId: "jissen-program02",
+  storageBucket: "jissen-program02.firebasestorage.app",
+  messagingSenderId: "364385597506",
+  appId: "1:364385597506:web:a0ab33cd5b2a134a4e95db",
+  measurementId: "G-XR1PB6BGM3"
+};
+
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'vote-navi-2026';
-const apiKey = ""; // Provided at runtime
+const apiKey = "";
 
 // Party Data
 const initialParties = [
@@ -76,61 +86,78 @@ const featureDetails = {
 const App = () => {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('landing');
-  const [selectedFeature, setSelectedFeature] = useState(null); // For Modal
+  const [selectedFeature, setSelectedFeature] = useState(null);
   const [userInput, setUserInput] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState(null);
   const [parties, setParties] = useState(initialParties);
+  
+  // Policy page state
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  
+  // Candidate page state
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  
+  // District page state
+  const [locationData, setLocationData] = useState(null);
+  const [isDetecting, setIsDetecting] = useState(false);
+  const [districtError, setDistrictError] = useState(null);
 
   useEffect(() => {
-    const initAuth = async () => {
+    const initFirebaseAndAuth = async () => {
       try {
+        if (!app) {
+          app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+        }
+        
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
-      } catch (error) { console.error("Auth Error:", error); }
+      } catch (error) { 
+        console.error("Auth Error:", error); 
+      }
     };
-    initAuth();
-    const unsubscribe = onAuthStateChanged(auth, setUser);
-    return () => unsubscribe();
+    
+    initFirebaseAndAuth();
+    
+    if (auth) {
+      const unsubscribe = onAuthStateChanged(auth, setUser);
+      return () => unsubscribe();
+    }
   }, []);
 
   const handleDiagnosis = async () => {
     if (!userInput.trim()) return;
     setIsAnalyzing(true);
-    const systemPrompt = `Analyze user's political values and score 1-10 in JSON: {"economy":0,"education":0,"security":0,"environment":0,"freedom":0}`;
     
-    const attemptCall = async (retryCount = 0) => {
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: userInput }] }],
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-        const result = await response.json();
-        const userScores = JSON.parse(result.candidates[0].content.parts[0].text);
-        
-        const scoredParties = parties.map(party => {
-          let dist = 0;
-          Object.keys(userScores).forEach(k => dist += Math.pow(userScores[k] - (party.scores[k] || 5), 2));
-          const matchRate = Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(dist) / Math.sqrt(81 * 5)) * 100)));
-          return { ...party, matchRate };
-        }).sort((a, b) => b.matchRate - a.matchRate);
+    // Mock AI analysis
+    setTimeout(() => {
+      const hasProgressiveKeywords = /進歩|平等|福祉|環境|多様性|人権/.test(userInput);
+      const hasConservativeKeywords = /伝統|安定|秩序|安全保障|成長|競争/.test(userInput);
+      const hasLibertarianKeywords = /自由|規制緩和|個人の自由|市場/.test(userInput);
+      
+      const userScores = {
+        economy: hasLibertarianKeywords ? 8 : hasConservativeKeywords ? 6 : 4,
+        education: hasProgressiveKeywords ? 8 : 5,
+        security: hasConservativeKeywords ? 8 : 4,
+        environment: hasProgressiveKeywords ? 8 : 5,
+        freedom: hasLibertarianKeywords ? 8 : 6
+      };
+      
+      const scoredParties = parties.map(party => {
+        let dist = 0;
+        Object.keys(userScores).forEach(k => dist += Math.pow(userScores[k] - (party.scores[k] || 5), 2));
+        const matchRate = Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(dist) / Math.sqrt(81 * 5)) * 100)));
+        return { ...party, matchRate };
+      }).sort((a, b) => b.matchRate - a.matchRate);
 
-        setDiagnosisResult({ userScores, scoredParties });
-        setIsAnalyzing(false);
-      } catch (error) {
-        if (retryCount < 5) setTimeout(() => attemptCall(retryCount + 1), Math.pow(2, retryCount) * 1000);
-        else setIsAnalyzing(false);
-      }
-    };
-    attemptCall();
+      setDiagnosisResult({ userScores, scoredParties });
+      setIsAnalyzing(false);
+    }, 1500);
   };
 
   // -------------------------------------------------------------------------
