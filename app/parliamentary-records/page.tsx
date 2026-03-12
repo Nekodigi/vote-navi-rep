@@ -15,13 +15,19 @@ const BackgroundDecorative = () => (
 // 国会会議録検索システム API を使用して発言を検索
 const searchParliamentaryRecords = async (candidateName) => {
   try {
-    // 実際の実装では以下のAPIを使用
-    // const response = await fetch(`/api/parliamentary-search`, {
-    //   method: 'POST',
-    //   body: JSON.stringify({ name: candidateName })
-    // })
+    // Firestore APIを使用
+    const response = await fetch('/api/parliamentary-records/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ candidateName })
+    });
     
-    // デモ用モックデータ
+    if (response.ok) {
+      const data = await response.json();
+      return data.records || [];
+    }
+    
+    // フォールバック: デモ用モックデータ
     await new Promise(r => setTimeout(r, 2000));
     
     const mockRecords = {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RefreshCw, Loader } from 'lucide-react';
 
@@ -58,6 +58,27 @@ export default function PoliciesPage() {
   const [updateProgress, setUpdateProgress] = useState(0);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [manifestData, setManifestData] = useState({});
+  const [parties, setParties] = useState([]);
+  const [isLoadingParties, setIsLoadingParties] = useState(true);
+
+  // Fetch parties from API on component mount
+  useEffect(() => {
+    const fetchParties = async () => {
+      try {
+        const response = await fetch('/api/parties/list');
+        if (response.ok) {
+          const data = await response.json();
+          setParties(data.parties || []);
+        }
+      } catch (error) {
+        console.log('[v0] Error fetching parties:', error);
+      } finally {
+        setIsLoadingParties(false);
+      }
+    };
+    
+    fetchParties();
+  }, []);
 
   const handleUpdateManifestos = async () => {
     setIsUpdating(true);

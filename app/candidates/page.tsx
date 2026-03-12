@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader } from 'lucide-react';
 
 const BackgroundDecorative = () => (
   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -14,6 +14,27 @@ const BackgroundDecorative = () => (
 
 export default function CandidatesPage() {
   const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [candidates, setCandidates] = useState([]);
+  const [isLoadingCandidates, setIsLoadingCandidates] = useState(true);
+
+  // Fetch candidates from API on component mount
+  useEffect(() => {
+    const fetchCandidates = async () => {
+      try {
+        const response = await fetch('/api/candidates/list');
+        if (response.ok) {
+          const data = await response.json();
+          setCandidates(data.candidates || []);
+        }
+      } catch (error) {
+        console.log('[v0] Error fetching candidates:', error);
+      } finally {
+        setIsLoadingCandidates(false);
+      }
+    };
+    
+    fetchCandidates();
+  }, []);
 
   const mockCandidates = [
     {
