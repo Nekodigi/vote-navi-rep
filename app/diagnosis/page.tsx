@@ -110,13 +110,15 @@ export default function DiagnosisPage() {
             </div>
           ) : (
             <div className="animate-in slide-in-from-bottom-12 duration-700 space-y-8">
-              <button
-                onClick={() => setDiagnosisResult(null)}
-                className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold transition-colors"
-              >
-                <ChevronLeft size={20} />
-                もう一度診断する
-              </button>
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setDiagnosisResult(null)}
+                  className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                  もう一度診断する
+                </button>
+              </div>
 
               <div className="space-y-4">
                 {diagnosisResult.scoredParties.map((party) => (
