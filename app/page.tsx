@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { BarChart2, Users, Columns, FileText, MapIcon, Bell, ChevronRight, X } from 'lucide-react';
+import { BarChart2, Users, Columns, FileText, MapIcon, Bell, ChevronRight, X, CheckCircle2 } from 'lucide-react';
 
 const BackgroundDecorative = () => (
   <div className="fixed inset-0 -z-10 pointer-events-none">
@@ -78,6 +78,245 @@ export default function Home() {
   return (
     <div className="min-h-screen text-slate-900 overflow-x-hidden selection:bg-indigo-100">
       <BackgroundDecorative />
+
+      {/* Hero Section */}
+      <section className="relative min-h-[calc(100vh-80px)] flex items-center pt-24 pb-12">
+        <div className="max-w-6xl mx-auto w-full px-8 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="space-y-8">
+            <div className="space-y-4">
+              <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">Vote Navi 2026</p>
+              <h1 className="text-7xl lg:text-8xl font-black leading-tight tracking-tighter text-balance">
+                あなたの投票を、
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">
+                  自分たちの手で
+                </span>
+              </h1>
+            </div>
+            <p className="text-xl text-slate-600 leading-relaxed max-w-lg">
+              AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で選挙を選ぶ。
+            </p>
+            <div className="flex gap-4 pt-4">
+              <Link
+                href="/diagnosis"
+                className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-200"
+              >
+                今すぐ診断する
+              </Link>
+              <button 
+                onClick={() => setSelectedFeature('stance')}
+                className="px-10 py-4 bg-white border-2 border-slate-200 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-600 hover:text-indigo-600 transition-all"
+              >
+                詳しく見る
+              </button>
+            </div>
+          </div>
+          <div className="hidden lg:block">
+            <img src="/hero-ai.jpg" alt="AI election analysis" className="w-full rounded-3xl shadow-2xl" />
+          </div>
+        </div>
+      </section>
+
+      {/* Features Showcase Section */}
+      <section className="py-24 bg-gradient-to-b from-slate-50 to-white">
+        <div className="max-w-6xl mx-auto px-8 space-y-24">
+          <div className="text-center space-y-4">
+            <h2 className="text-6xl font-black text-balance">Vote Naviの5つの機能</h2>
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+              AIと一次情報を組み合わせた、次世代の選挙情報プラットフォーム
+            </p>
+          </div>
+
+          {/* Feature 1 - Diagnosis */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <BarChart2 className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-black">AIスタンス診断</h3>
+              </div>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                自然な言葉であなたの政治的価値観を分析。メディアの解釈を通さず、あなた自身の深層にある価値観から、相性の良い政党を提案します。
+              </p>
+              <div className="space-y-3">
+                {features[0].features.map((f, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-slate-700 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={() => setSelectedFeature('stance')}
+                className="inline-flex items-center gap-2 text-indigo-600 font-bold text-lg hover:gap-4 transition-all group"
+              >
+                詳しく見る <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+            <div className="rounded-3xl overflow-hidden shadow-2xl">
+              <img src="/feature-diagnosis.jpg" alt="AI診断機能" className="w-full h-80 object-cover" />
+            </div>
+          </div>
+
+          {/* Feature 2 - Policies */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:order-last">
+            <div className="rounded-3xl overflow-hidden shadow-2xl order-first lg:order-last">
+              <div className="bg-gradient-to-br from-indigo-50 to-violet-50 h-80 flex items-center justify-center">
+                <div className="text-center">
+                  <Columns className="w-20 h-20 text-indigo-600 mx-auto mb-4 opacity-50" />
+                  <p className="text-slate-600 font-semibold">政策比較イメージ</p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <Columns className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-black">政策比較ダッシュボード</h3>
+              </div>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を数値化。データで判断する選挙を実現します。
+              </p>
+              <div className="space-y-3">
+                {features[1].features.map((f, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-slate-700 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={() => setSelectedFeature('dashboard')}
+                className="inline-flex items-center gap-2 text-indigo-600 font-bold text-lg hover:gap-4 transition-all group"
+              >
+                詳しく見る <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+
+          {/* Feature 3 - Candidates */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <Users className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-black">次世代候補者名鑑</h3>
+              </div>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                ポスターや選挙公報の枠を超えた、候補者のデジタル活動を網羅的に可視化。国会発言、SNS発信、支援団体まで一つの画面に。
+              </p>
+              <div className="space-y-3">
+                {features[2].features.map((f, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-slate-700 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={() => setSelectedFeature('candidates')}
+                className="inline-flex items-center gap-2 text-indigo-600 font-bold text-lg hover:gap-4 transition-all group"
+              >
+                詳しく見る <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+            <div className="rounded-3xl overflow-hidden shadow-2xl">
+              <div className="bg-gradient-to-br from-rose-50 to-indigo-50 h-80 flex items-center justify-center">
+                <div className="text-center">
+                  <Users className="w-20 h-20 text-rose-600 mx-auto mb-4 opacity-50" />
+                  <p className="text-slate-600 font-semibold">候補者情報イメージ</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Feature 4 - Primary Source */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:order-last">
+            <div className="rounded-3xl overflow-hidden shadow-2xl order-first lg:order-last">
+              <div className="bg-gradient-to-br from-amber-50 to-orange-50 h-80 flex items-center justify-center">
+                <div className="text-center">
+                  <FileText className="w-20 h-20 text-amber-600 mx-auto mb-4 opacity-50" />
+                  <p className="text-slate-600 font-semibold">一次情報イメージ</p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-black">一次情報モード</h3>
+              </div>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                メディアの要約を一切通さず、官報や政党が発行した原文、国会の生中継アーカイブにのみ焦点を当てたモード。
+              </p>
+              <div className="space-y-3">
+                {features[3].features.map((f, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-slate-700 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={() => setSelectedFeature('raw')}
+                className="inline-flex items-center gap-2 text-indigo-600 font-bold text-lg hover:gap-4 transition-all group"
+              >
+                詳しく見る <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+
+          {/* Feature 5 - District */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
+                  <MapIcon className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-black">選挙区自動判定システム</h3>
+              </div>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                GPSと国土地理院データを組み合わせ、あなたの位置を瞬時に判定。複雑な区割りや飛び地にも完全対応。
+              </p>
+              <div className="space-y-3">
+                {features[4].features.map((f, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <span className="text-slate-700 font-medium">{f}</span>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={() => setSelectedFeature('district')}
+                className="inline-flex items-center gap-2 text-indigo-600 font-bold text-lg hover:gap-4 transition-all group"
+              >
+                詳しく見る <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+            <div className="rounded-3xl overflow-hidden shadow-2xl">
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 h-80 flex items-center justify-center">
+                <div className="text-center">
+                  <MapIcon className="w-20 h-20 text-green-600 mx-auto mb-4 opacity-50" />
+                  <p className="text-slate-600 font-semibold">選挙区判定イメージ</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Modal */}
       {feature && (
