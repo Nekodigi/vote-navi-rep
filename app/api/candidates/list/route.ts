@@ -1,46 +1,67 @@
-import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
 import { NextRequest, NextResponse } from 'next/server';
 
-// Initialize Firebase Admin
-let db;
-try {
-  const app = initializeApp({
-    credential: cert({
-      projectId: process.env.GOOGLE_CLOUD_PROJECT_ID,
-      clientEmail: process.env.GOOGLE_CLOUD_CLIENT_EMAIL,
-      privateKey: process.env.GOOGLE_CLOUD_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-    }),
-  });
-  db = getFirestore(app);
-} catch (error) {
-  console.log('[v0] Firebase init error:', error);
-}
+// Mock candidates data
+const mockCandidates = [
+  {
+    id: 1,
+    name: '田中太郎',
+    party: '自由民主党',
+    district: '東京都第1区',
+    bio: '衆議院議員（3期）。経済政策に精通。',
+    avatar: '👨‍💼'
+  },
+  {
+    id: 2,
+    name: '佐藤花子',
+    party: '日本維新の会',
+    district: '東京都第1区',
+    bio: '衆議院議員（1期）。行政改革を推進。',
+    avatar: '👩‍💼'
+  },
+  {
+    id: 3,
+    name: '鈴木次郎',
+    party: '立憲民主党',
+    district: '東京都第1区',
+    bio: '衆議院議員（4期）。社会保障問題に注力。',
+    avatar: '👨‍💼'
+  },
+  {
+    id: 4,
+    name: '斉藤実',
+    party: '自由民主党',
+    district: '東京都第5区',
+    bio: '衆議院議員（2期）。国防強化を推進。',
+    avatar: '👨‍💼'
+  },
+  {
+    id: 5,
+    name: '山田美咲',
+    party: '公明党',
+    district: '東京都第5区',
+    bio: '新人候補。福祉充実を掲げる。',
+    avatar: '👩‍💼'
+  },
+  {
+    id: 6,
+    name: '田島拓也',
+    party: '立憲民主党',
+    district: '東京都第5区',
+    bio: '衆議院議員（1期）。気候変動対策に取り組む。',
+    avatar: '👨‍💼'
+  }
+];
 
 export async function GET(request: NextRequest) {
   try {
-    if (!db) {
-      return NextResponse.json(
-        { error: 'Database not initialized' },
-        { status: 500 }
-      );
-    }
-
     const { searchParams } = new URL(request.url);
     const districtId = searchParams.get('district');
 
-    // Get candidates from Firestore
-    let query = db.collection('candidates');
+    let candidates = mockCandidates;
     
     if (districtId) {
-      query = query.where('district', '==', `東京都第1区`); // Mock for now
+      candidates = candidates.filter(c => c.district === districtId);
     }
-
-    const snapshot = await query.get();
-    const candidates = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
 
     return NextResponse.json({ candidates }, { 
       headers: { 'Cache-Control': 'max-age=3600' } 
