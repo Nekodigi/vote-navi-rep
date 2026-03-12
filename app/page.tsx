@@ -80,38 +80,34 @@ export default function Home() {
       <BackgroundDecorative />
 
       {/* Hero Section */}
-      <section className="relative min-h-[calc(100vh-80px)] flex items-center pt-24 pb-12">
-        <div className="max-w-6xl mx-auto w-full px-8 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">Vote Navi 2026</p>
-              <h1 className="text-7xl lg:text-8xl font-black leading-tight tracking-tighter text-balance">
-                あなたの投票を、
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">
-                  自分たちの手で
-                </span>
-              </h1>
-            </div>
-            <p className="text-xl text-slate-600 leading-relaxed max-w-lg">
-              AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で選挙を選ぶ。
-            </p>
-            <div className="flex gap-4 pt-4">
-              <Link
-                href="/diagnosis"
-                className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-200"
-              >
-                今すぐ診断する
-              </Link>
-              <button 
-                onClick={() => setSelectedFeature('stance')}
-                className="px-10 py-4 bg-white border-2 border-slate-200 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-600 hover:text-indigo-600 transition-all"
-              >
-                詳しく見る
-              </button>
-            </div>
+      <section className="relative min-h-[calc(100vh-80px)] flex items-center justify-center pt-24 pb-12">
+        <div className="max-w-4xl mx-auto w-full px-8 text-center space-y-8">
+          <div className="space-y-6">
+            <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">Vote Navi 2026</p>
+            <h1 className="text-6xl lg:text-7xl font-black leading-tight tracking-tighter text-balance">
+              Voting With Data,
+              <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">
+                Not Bias
+              </span>
+            </h1>
           </div>
-          <div className="hidden lg:block">
-            <img src="/hero-ai.jpg" alt="AI election analysis" className="w-full rounded-3xl shadow-2xl" />
+          <p className="text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で選挙を選ぶ。
+          </p>
+          <div className="flex gap-4 pt-4 justify-center">
+            <Link
+              href="/diagnosis"
+              className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-200"
+            >
+              今すぐ診断する
+            </Link>
+            <button 
+              onClick={() => setSelectedFeature('stance')}
+              className="px-10 py-4 bg-white border-2 border-slate-200 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-600 hover:text-indigo-600 transition-all"
+            >
+              詳しく見る
+            </button>
           </div>
         </div>
       </section>
@@ -178,7 +174,7 @@ export default function Home() {
                 <h3 className="text-3xl font-black">政策比較ダッシュボード</h3>
               </div>
               <p className="text-lg text-slate-600 leading-relaxed">
-                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を数値化。データで判断する選挙を実現します。
+                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を���値化。データで判断する選挙を実現します。
               </p>
               <div className="space-y-3">
                 {features[1].features.map((f, i) => (
