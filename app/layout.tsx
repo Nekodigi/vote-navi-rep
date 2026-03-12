@@ -7,9 +7,10 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Vote Navi - AIと一次情報で選挙を判定',
+  description: 'AIスタンス診断、政策比較ダッシュボード、国会発言検索など、データ駆動型の選挙情報プラットフォーム',
   generator: 'v0.app',
+  charset: 'utf-8',
   icons: {
     icon: [
       {

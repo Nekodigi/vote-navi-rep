@@ -27,7 +27,7 @@ export default function Home() {
       id: 'dashboard',
       icon: <Columns className="w-8 h-8" />,
       title: '政策比較ダッシュボード',
-      description: '5つの軸で各党の政策を比較。データで判断する選挙。',
+      description: '5つの軸で各党の政策を比較。データで判断する選挙を実現します。',
       features: ['5軸レーダーチャート比較', '政策分野別マッチングランキング', '最新マニフェスト自動更新']
     },
     {
