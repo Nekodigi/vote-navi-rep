@@ -35,6 +35,47 @@ export default function DiagnosisPage() {
     }
   ];
 
+  const generateExplanation = (party, userScores) => {
+    // ユーザーのスコアと政党のスコアの差を分析
+    const diffs = Object.entries(userScores).map(([key, value]) => ({
+      axis: key,
+      userScore: value,
+      partyScore: party.scores[key] || 5,
+      diff: Math.abs(value - (party.scores[key] || 5))
+    })).sort((a, b) => b.diff - a.diff);
+
+    const axisNames = {
+      economy: '経済',
+      education: '教育',
+      security: '安全保障',
+      environment: '環境',
+      freedom: '個人の自由'
+    };
+
+    const agreementAxes = diffs.filter(d => d.diff <= 2);
+    const disagreementAxes = diffs.filter(d => d.diff >= 5);
+
+    let explanation = '';
+    
+    if (diffs[0].diff <= 2) {
+      explanation += `${axisNames[diffs[0].axis]}の価値観が大きく一致しています。`;
+    } else if (diffs[0].diff >= 5) {
+      explanation += `${axisNames[diffs[0].axis]}の価値観が大きく異なります。`;
+    }
+
+    if (agreementAxes.length >= 2) {
+      const agreeNames = agreementAxes.slice(0, 2).map(a => axisNames[a.axis]).join('と');
+      explanation += `${agreeNames}では特に方針が一致します。`;
+    }
+
+    if (disagreementAxes.length >= 1) {
+      const disagreeNames = disagreementAxes.slice(0, 1).map(d => axisNames[d.axis]);
+      explanation += `一方、${disagreeNames}については相違があります。`;
+    }
+
+    return explanation || '複数の観点から総合的に評価した結果です。';
+  };
+
   const handleDiagnosis = async () => {
     if (!userInput.trim()) return;
     setIsAnalyzing(true);
@@ -53,7 +94,8 @@ export default function DiagnosisPage() {
       let dist = 0;
       Object.keys(mockScores).forEach(k => dist += Math.pow(mockScores[k] - (party.scores[k] || 5), 2));
       const matchRate = Math.max(0, Math.min(100, Math.round((1 - Math.sqrt(dist) / Math.sqrt(81 * 5)) * 100)));
-      return { ...party, matchRate };
+      const explanation = generateExplanation(party, mockScores);
+      return { ...party, matchRate, explanation };
     }).sort((a, b) => b.matchRate - a.matchRate);
 
     setDiagnosisResult({ userScores: mockScores, scoredParties });
@@ -123,7 +165,7 @@ export default function DiagnosisPage() {
               <div className="space-y-4">
                 {diagnosisResult.scoredParties.map((party) => (
                   <div key={party.id} className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white hover:shadow-2xl transition-all">
-                    <div className="flex items-center justify-between gap-8">
+                    <div className="flex items-center justify-between gap-8 mb-6">
                       <div className="flex-1">
                         <h3 className="text-2xl font-black text-slate-800 mb-3">{party.name}</h3>
                         <div className="w-full bg-slate-200 rounded-full h-3">
@@ -137,6 +179,11 @@ export default function DiagnosisPage() {
                         <div className="text-sm font-black text-slate-400 uppercase tracking-widest">相性度</div>
                         <div className="text-4xl font-black text-indigo-600">{party.matchRate}%</div>
                       </div>
+                    </div>
+                    
+                    <div className="border-t border-slate-200 pt-6">
+                      <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3">なぜこの相性度か</p>
+                      <p className="text-slate-700 leading-relaxed">{party.explanation}</p>
                     </div>
                   </div>
                 ))}
