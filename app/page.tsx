@@ -169,7 +169,7 @@ export default function Home() {
                 <h3 className="text-3xl font-black">政策比較ダッシュボード</h3>
               </div>
               <p className="text-lg text-slate-600 leading-relaxed">
-                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を���値化。データで判断する選挙を��現します。
+                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を数値化。データで判断する選挙を実現します。
               </p>
               <div className="space-y-3">
                 {features[1].features.map((f, i) => (
