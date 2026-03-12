@@ -1,28 +1,37 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    // Get all parties and their policies from Firestore
-    const partiesRef = collection(db, 'parties');
-    const partiesSnapshot = await getDocs(partiesRef);
-    
-    const parties = partiesSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+    const { searchParams } = new URL(request.url)
+    const category = searchParams.get('category')
+
+    const supabase = await createClient()
+
+    let query = supabase
+      .from('policies')
+      .select('*')
+      .order('created_at', { ascending: false })
+
+    if (category) {
+      query = query.eq('category', category)
+    }
+
+    const { data: policies, error } = await query
+
+    if (error) throw error
 
     return NextResponse.json({
       success: true,
-      parties,
+      policies,
+      total: policies?.length || 0,
       timestamp: new Date().toISOString(),
-    });
+    })
   } catch (error) {
-    console.error('Policy comparison API error:', error);
+    console.error('[API] Policies fetch error:', error)
     return NextResponse.json(
       { error: 'Failed to fetch policies', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
-    );
+    )
   }
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RefreshCw, Loader } from 'lucide-react';
+import { useRealtimeData } from '@/lib/hooks/useRealtimeData';
 
 const BackgroundDecorative = () => (
   <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -58,39 +59,23 @@ export default function PoliciesPage() {
   const [updateProgress, setUpdateProgress] = useState(0);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [manifestData, setManifestData] = useState({});
-  const [parties, setParties] = useState([]);
-  const [isLoadingParties, setIsLoadingParties] = useState(true);
 
-  // Fetch parties from API on component mount
-  useEffect(() => {
-    const fetchParties = async () => {
-      try {
-        const response = await fetch('/api/parties/list');
-        if (response.ok) {
-          const data = await response.json();
-          setParties(data.parties || []);
-        }
-      } catch (error) {
-        console.log('[v0] Error fetching parties:', error);
-      } finally {
-        setIsLoadingParties(false);
-      }
-    };
-    
-    fetchParties();
-  }, []);
+  // Supabase リアルタイムデータ取得
+  const { data: partiesData, loading: loadingParties } = useRealtimeData<any>('parties');
+  const { data: policiesData, loading: loadingPolicies } = useRealtimeData<any>('party_policy_stances');
 
   const handleUpdateManifestos = async () => {
     setIsUpdating(true);
     setUpdateProgress(0);
-    const parties = ['自由民主党', '日本維新の会', '立憲民主党'];
     
-    for (let i = 0; i < parties.length; i++) {
-      setUpdateProgress(Math.round(((i + 1) / parties.length) * 100));
-      await new Promise(r => setTimeout(r, 600));
+    if (partiesData && partiesData.length > 0) {
+      for (let i = 0; i < partiesData.length; i++) {
+        setUpdateProgress(Math.round(((i + 1) / partiesData.length) * 100));
+        await new Promise(r => setTimeout(r, 600));
+      }
     }
     
-    const data = await fetchManifestsFromSerper(parties);
+    const data = await fetchManifestsFromSerper(partiesData);
     setManifestData(data);
     setLastUpdated(new Date().toLocaleString('ja-JP'));
     setIsUpdating(false);
@@ -198,6 +183,37 @@ export default function PoliciesPage() {
                       </a>
                     </div>
                     <p className="text-slate-700 leading-relaxed">{data.summary}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Supabase データ表示 */}
+          {partiesData && partiesData.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="text-2xl font-black text-slate-800">リアルタイム政党データ</h3>
+              <div className="grid grid-cols-1 gap-4">
+                {partiesData.map((party) => (
+                  <div key={party.id} className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white hover:shadow-2xl transition-all">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        {party.logo_url && (
+                          <img src={party.logo_url} alt={party.name} className="w-12 h-12 rounded-full" />
+                        )}
+                        <div>
+                          <h4 className="text-xl font-black text-slate-800">{party.name}</h4>
+                          {party.official_website && (
+                            <a href={party.official_website} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline">
+                              公式サイト
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-slate-500">更新: {new Date(party.updated_at).toLocaleDateString('ja-JP')}</p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>

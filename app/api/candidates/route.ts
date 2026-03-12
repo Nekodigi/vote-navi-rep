@@ -1,47 +1,45 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
 
-interface CandidateQuery {
-  district?: string;
-  party?: string;
-}
-
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const district = searchParams.get('district');
-    const party = searchParams.get('party');
+    const { searchParams } = new URL(request.url)
+    const district = searchParams.get('district')
+    const party = searchParams.get('party')
 
-    const candidatesRef = collection(db, 'candidates');
-    let q = candidatesRef;
+    const supabase = await createClient()
 
-    // Build query with filters
-    const filters = [];
-    if (district) filters.push(where('district', '==', district));
-    if (party) filters.push(where('party', '==', party));
+    let query = supabase
+      .from('candidates')
+      .select(`
+        *,
+        party:parties(id, name, color),
+        district:districts(id, name, code)
+      `)
 
-    if (filters.length > 0) {
-      q = query(candidatesRef, ...filters);
+    if (district) {
+      query = query.eq('election_district_id', district)
     }
 
-    const candidatesSnapshot = await getDocs(q);
-    const candidates = candidatesSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+    if (party) {
+      query = query.eq('party_id', party)
+    }
+
+    const { data: candidates, error } = await query.order('created_at', { ascending: false })
+
+    if (error) throw error
 
     return NextResponse.json({
       success: true,
       candidates,
-      total: candidates.length,
+      total: candidates?.length || 0,
       timestamp: new Date().toISOString(),
-    });
+    })
   } catch (error) {
-    console.error('Candidates API error:', error);
+    console.error('[API] Candidates fetch error:', error)
     return NextResponse.json(
       { error: 'Failed to fetch candidates', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
-    );
+    )
   }
 }

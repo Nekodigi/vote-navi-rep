@@ -2,10 +2,29 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { BarChart2, Users, FileText, MapIcon, ChevronRight } from 'lucide-react';
+import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
+import { DataSyncDashboard } from '@/components/DataSyncDashboard';
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+  const handleSyncData = async () => {
+    setSyncStatus('loading');
+    try {
+      const response = await fetch('/api/sync');
+      const data = await response.json();
+      if (data.success) {
+        setSyncStatus('success');
+        setTimeout(() => setSyncStatus('idle'), 3000);
+      } else {
+        setSyncStatus('error');
+      }
+    } catch (error) {
+      console.error('[v0] Sync error:', error);
+      setSyncStatus('error');
+    }
+  };
 
   const features = [
     {
@@ -278,7 +297,40 @@ export default function Home() {
         </div>
       </section>
 
-      {selectedFeature && (
+      {/* Data Sync Status Section */}
+      <section className="py-16 bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <h3 className="text-lg font-black text-slate-800">リアルタイムデータ同期</h3>
+                <p className="text-sm text-slate-500">外部API連携による選挙情報の自動更新</p>
+              </div>
+              <button
+                onClick={handleSyncData}
+                disabled={syncStatus === 'loading'}
+                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all ${
+                  syncStatus === 'loading'
+                    ? 'bg-slate-200 text-slate-600 cursor-wait'
+                    : syncStatus === 'success'
+                    ? 'bg-green-100 text-green-700'
+                    : syncStatus === 'error'
+                    ? 'bg-red-100 text-red-700'
+                    : 'bg-indigo-600 text-white hover:scale-105'
+                }`}
+              >
+                {syncStatus === 'loading' && <RefreshCw className="w-4 h-4 animate-spin" />}
+                {syncStatus === 'success' && <CheckCircle className="w-4 h-4" />}
+                {syncStatus === 'error' && <AlertCircle className="w-4 h-4" />}
+                {syncStatus === 'idle' && <RefreshCw className="w-4 h-4" />}
+                {syncStatus === 'loading' ? 'データ同期中...' : syncStatus === 'success' ? '同期完了' : syncStatus === 'error' ? 'エラー' : 'データを同期'}
+              </button>
+            </div>
+            
+            <DataSyncDashboard />
+          </div>
+        </div>
+      </section>
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-8 z-50">
           <div className="bg-white rounded-4xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-12 space-y-6">
             <button
