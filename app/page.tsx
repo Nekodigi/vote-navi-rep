@@ -159,12 +159,7 @@ export default function Home() {
           {/* Feature 2 - Policies */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:order-last">
             <div className="rounded-3xl overflow-hidden shadow-2xl order-first lg:order-last">
-              <div className="bg-gradient-to-br from-indigo-50 to-violet-50 h-80 flex items-center justify-center">
-                <div className="text-center">
-                  <Columns className="w-20 h-20 text-indigo-600 mx-auto mb-4 opacity-50" />
-                  <p className="text-slate-600 font-semibold">政策比較イメージ</p>
-                </div>
-              </div>
+              <img src="/feature-policies.jpg" alt="政策比較ダッシュボード" className="w-full h-80 object-cover" />
             </div>
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -174,7 +169,7 @@ export default function Home() {
                 <h3 className="text-3xl font-black">政策比較ダッシュボード</h3>
               </div>
               <p className="text-lg text-slate-600 leading-relaxed">
-                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を���値化。データで判断する選挙を実現します。
+                5つの軸（経済、教育、安保、環境、自由）で各政党の政策を���値化。データで判断する選挙を��現します。
               </p>
               <div className="space-y-3">
                 {features[1].features.map((f, i) => (
@@ -225,24 +220,14 @@ export default function Home() {
               </button>
             </div>
             <div className="rounded-3xl overflow-hidden shadow-2xl">
-              <div className="bg-gradient-to-br from-rose-50 to-indigo-50 h-80 flex items-center justify-center">
-                <div className="text-center">
-                  <Users className="w-20 h-20 text-rose-600 mx-auto mb-4 opacity-50" />
-                  <p className="text-slate-600 font-semibold">候補者情報イメージ</p>
-                </div>
-              </div>
+              <img src="/feature-candidates.jpg" alt="次世代候補者名鑑" className="w-full h-80 object-cover" />
             </div>
           </div>
 
           {/* Feature 4 - Primary Source */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center lg:order-last">
             <div className="rounded-3xl overflow-hidden shadow-2xl order-first lg:order-last">
-              <div className="bg-gradient-to-br from-amber-50 to-orange-50 h-80 flex items-center justify-center">
-                <div className="text-center">
-                  <FileText className="w-20 h-20 text-amber-600 mx-auto mb-4 opacity-50" />
-                  <p className="text-slate-600 font-semibold">一次情報イメージ</p>
-                </div>
-              </div>
+              <img src="/feature-sources.jpg" alt="一次情報モード" className="w-full h-80 object-cover" />
             </div>
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -303,12 +288,7 @@ export default function Home() {
               </button>
             </div>
             <div className="rounded-3xl overflow-hidden shadow-2xl">
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 h-80 flex items-center justify-center">
-                <div className="text-center">
-                  <MapIcon className="w-20 h-20 text-green-600 mx-auto mb-4 opacity-50" />
-                  <p className="text-slate-600 font-semibold">選挙区判定イメージ</p>
-                </div>
-              </div>
+              <img src="/feature-district.jpg" alt="選挙区自動判定システム" className="w-full h-80 object-cover" />
             </div>
           </div>
         </div>
