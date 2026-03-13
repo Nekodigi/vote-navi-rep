@@ -1,49 +1,35 @@
-import { createClient } from '@/lib/supabase/server';
-import { NextRequest, NextResponse } from 'next/server';
+import { collection, query, where, getDocs, orderBy } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
+import { NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const districtCode = searchParams.get('district');
+    const { searchParams } = new URL(request.url)
+    const districtCode = searchParams.get('district')
 
-    const supabase = await createClient();
-
-    // Build query with joins
-    let query = supabase
-      .from('candidates')
-      .select(`
-        id,
-        name,
-        bio,
-        terms_served,
-        website,
-        parties(name, color),
-        districts(code, name, prefecture)
-      `);
-
-    // Filter by district if provided
+    let constraints = []
     if (districtCode) {
-      query = query.eq('districts.code', districtCode);
+      constraints.push(where('election_district_id', '==', districtCode))
     }
+    constraints.push(orderBy('name', 'asc'))
 
-    const { data: candidates, error } = await query.order('name');
+    const ref = collection(db, 'candidates')
+    const q = constraints.length > 0 ? query(ref, ...constraints) : query(ref, orderBy('name', 'asc'))
+    const snapshot = await getDocs(q)
 
-    if (error) {
-      console.log('[v0] Candidates API error:', error);
-      return NextResponse.json(
-        { error: 'Failed to fetch candidates' },
-        { status: 500 }
-      );
-    }
+    const candidates = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }))
 
-    return NextResponse.json({ candidates }, { 
-      headers: { 'Cache-Control': 'max-age=3600' } 
-    });
+    return NextResponse.json({ candidates }, {
+      headers: { 'Cache-Control': 'max-age=3600' }
+    })
   } catch (error) {
-    console.log('[v0] Candidates API error:', error);
+    console.log('[v0] Candidates API error:', error)
     return NextResponse.json(
       { error: 'Failed to fetch candidates' },
       { status: 500 }
-    );
+    )
   }
 }

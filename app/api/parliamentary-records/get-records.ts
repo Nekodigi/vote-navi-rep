@@ -1,35 +1,33 @@
-import { createClient } from '@/lib/supabase/server'
+import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const candidateId = searchParams.get('candidate_id')
-    const limit = parseInt(searchParams.get('limit') || '50')
+    const recordLimit = parseInt(searchParams.get('limit') || '50')
 
-    const supabase = await createClient()
-
-    let query = supabase
-      .from('parliamentary_records')
-      .select(`
-        *,
-        candidate:candidates(id, name, party_id)
-      `)
-      .order('date', { ascending: false })
-      .limit(limit)
-
+    let constraints = []
     if (candidateId) {
-      query = query.eq('candidate_id', candidateId)
+      constraints.push(where('candidate_id', '==', candidateId))
     }
+    constraints.push(orderBy('date', 'desc'))
+    constraints.push(limit(recordLimit))
 
-    const { data: records, error } = await query
+    const ref = collection(db, 'parliamentary_records')
+    const q = query(ref, ...constraints)
+    const snapshot = await getDocs(q)
 
-    if (error) throw error
+    const records = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }))
 
     return NextResponse.json({
       success: true,
       records,
-      total: records?.length || 0,
+      total: records.length,
       timestamp: new Date().toISOString(),
     })
   } catch (error) {

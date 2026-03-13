@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
+import { collection, query, where, getDocs, orderBy } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
 import { NextResponse } from 'next/server'
 
 export async function GET(request: Request) {
@@ -7,33 +8,28 @@ export async function GET(request: Request) {
     const category = searchParams.get('category')
     const partyId = searchParams.get('party_id')
 
-    const supabase = await createClient()
-
-    let query = supabase
-      .from('party_policy_stances')
-      .select(`
-        *,
-        party:parties(id, name, color),
-        policy:policies(id, title, category, description)
-      `)
-      .order('created_at', { ascending: false })
-
+    let constraints = []
     if (category) {
-      query = query.eq('policy.category', category)
+      constraints.push(where('category', '==', category))
     }
-
     if (partyId) {
-      query = query.eq('party_id', partyId)
+      constraints.push(where('party_id', '==', partyId))
     }
+    constraints.push(orderBy('created_at', 'desc'))
 
-    const { data: stances, error } = await query
+    const ref = collection(db, 'policy_stances')
+    const q = constraints.length > 0 ? query(ref, ...constraints) : query(ref, orderBy('created_at', 'desc'))
+    const snapshot = await getDocs(q)
 
-    if (error) throw error
+    const stances = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }))
 
     return NextResponse.json({
       success: true,
       stances,
-      total: stances?.length || 0,
+      total: stances.length,
       timestamp: new Date().toISOString(),
     })
   } catch (error) {
