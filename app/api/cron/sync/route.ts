@@ -13,19 +13,21 @@ export const maxDuration = 60 // 最大60秒
 
 async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
   try {
-    // 過去30日の発言を取得
+    // 過去90日の発言を取得（より最新のデータを確保）
     const endDate = new Date()
-    const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000)
+    const startDate = new Date(endDate.getTime() - 90 * 24 * 60 * 60 * 1000)
+
+    console.log(`[Cron] Fetching speeches from ${startDate.toISOString().split('T')[0]} to ${endDate.toISOString().split('T')[0]}`)
 
     const result = await searchKokkaiSpeeches({
       from: startDate.toISOString().split('T')[0],
       until: endDate.toISOString().split('T')[0],
-      maximumRecords: 100,
+      maximumRecords: 500,
     })
     const speeches = result.speechRecord ?? []
 
     if (!speeches || speeches.length === 0) {
-      console.log('[Cron] No speeches found in past 30 days')
+      console.log('[Cron] No speeches found in past 90 days')
       return { added: 0, skipped: 0 }
     }
 
