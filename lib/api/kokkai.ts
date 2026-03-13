@@ -66,7 +66,7 @@ export async function searchKokkaiSpeeches(
 
   const response = await fetch(url.toString(), {
     headers: { 'Accept': 'application/json' },
-    next: { revalidate: 3600 }, // 1時間キャッシュ
+    next: { revalidate: 3600 },
   })
 
   if (!response.ok) {

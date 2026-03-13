@@ -1,64 +1,84 @@
 'use client';
 
-// Force rebuild - cache bust hydration fix v7: 2026-03-13
+// Force rebuild - data size optimization v9: 2026-03-13
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
-import { DataSyncDashboard } from '@/components/DataSyncDashboard';
-import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList';
+import dynamic from 'next/dynamic';
+import { DynamicBackgroundGradient } from '@/components/DynamicBackgrounds';
+
+// 動的読み込みでバンドルサイズを削減
+const DataSyncDashboard = dynamic(() => import('@/components/DataSyncDashboard').then(mod => ({ default: mod.DataSyncDashboard })), { ssr: false });
+const ParliamentaryRecordsList = dynamic(() => import('@/components/ParliamentaryRecordsList').then(mod => ({ default: mod.ParliamentaryRecordsList })), { ssr: false });
+const PolicyComparisonVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.PolicyComparisonVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const CandidateProfileVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.CandidateProfileVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const SourcesVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.SourcesVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const DistrictVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.DistrictVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
+  const [summaries, setSummaries] = useState<Record<string, string>>({
+    diagnosis: '価値観を分析してあなたに最適な政党を提案します。',
+    policies: '5つの軸で各党の政策を比較できます。',
+    candidates: 'デジタル時代の候補者情報を一覧表示。',
+    sources: '官報や国会生中継など一次情報をダイレクトに提供します。',
+    district: '位置情報から選挙区を自動判定して候補者情報を表示します。'
+  });
   const [syncStatus, setSyncStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSyncData = async () => {
-    setSyncStatus('loading');
+    setSyncStatus('loading')
     try {
-      const response = await fetch('/api/sync');
-      const data = await response.json();
+      const response = await fetch('/api/kokkai/search?maximumRecords=50')
+      const data = await response.json()
       if (data.success) {
-        setSyncStatus('success');
-        setTimeout(() => setSyncStatus('idle'), 3000);
+        setSyncStatus('success')
+        setTimeout(() => setSyncStatus('idle'), 3000)
       } else {
-        setSyncStatus('error');
+        setSyncStatus('error')
       }
     } catch (error) {
-      console.error('[v0] Sync error:', error);
-      setSyncStatus('error');
+      console.error('[v0] Sync error:', error)
+      setSyncStatus('error')
     }
-  };
+  }
 
   const features = [
     {
       id: 'diagnosis',
       icon: BarChart2,
       title: 'AIスタンス診断',
-      description: '自然な言葉からあなたの政治的価値観を分析'
+      description: '自然な言葉からあなたの政治的価値観を分析',
+      href: '/diagnosis'
     },
     {
       id: 'policies',
       icon: BarChart2,
       title: '政策比較ダッシュボード',
-      description: '5つの軸で各党の政策を比較'
+      description: '5つの軸で各党の政策をわかりやすく比較',
+      href: '/policy-comparison'
     },
     {
       id: 'candidates',
       icon: Users,
       title: '次世代候補者名鑑',
-      description: 'デジタル時代の候補者情報を一覧表示'
+      description: 'デジタル時代の候補者情報を一覧表示',
+      href: '/candidates'
     },
     {
       id: 'sources',
       icon: FileText,
       title: '一次情報モード',
-      description: 'メディアを通さない公式情報を確認'
+      description: 'メディアを通さない公式情報を確認',
+      href: '/sources'
     },
     {
       id: 'district',
       icon: MapIcon,
       title: '選挙区自動判定',
-      description: '位置情報から選挙区を自動判定'
+      description: '位置情報から選挙区を自動判定',
+      href: '/district'
     }
   ];
 
@@ -91,14 +111,15 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <section className="min-h-screen flex items-center justify-center py-24 px-8">
+    <div className="min-h-screen bg-gradient-to-b from-white via-indigo-50/30 to-white text-slate-900">
+      <DynamicBackgroundGradient />
+
+      <section className="min-h-screen flex items-center justify-center py-24 px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <div className="space-y-4">
             <p className="text-indigo-600 font-bold text-sm uppercase tracking-widest">Vote Navi 2026</p>
             <h1 className="text-6xl lg:text-7xl font-black leading-tight tracking-tighter">
               Voting With Data,
-              <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">
                 Not Bias
               </span>
@@ -108,10 +129,10 @@ export default function Home() {
             AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で投票を選ぶ。
           </p>
           <div className="flex gap-4 justify-center pt-4">
-            <Link href="/diagnosis" className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-200">
+            <Link href="/diagnosis" className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl font-bold text-lg hover:shadow-2xl hover:shadow-indigo-400 hover:scale-105 transition-all">
               今すぐ診断する
             </Link>
-            <button onClick={() => setSelectedFeature('diagnosis')} className="px-10 py-4 bg-white border-2 border-slate-200 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-600 transition-all">
+            <button onClick={() => setSelectedFeature('diagnosis')} className="px-10 py-4 bg-gradient-to-r from-white to-slate-50 border-2 border-slate-300 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-500 hover:bg-indigo-50/50 transition-all">
               詳しく見る
             </button>
           </div>
@@ -131,10 +152,10 @@ export default function Home() {
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <button
+                <Link
                   key={feature.id}
-                  onClick={() => setSelectedFeature(feature.id)}
-                  className="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-xl hover:border-indigo-300 transition-all text-left space-y-6 group h-full flex flex-col"
+                  href={feature.href || '#'}
+                  className="bg-gradient-to-br from-white to-slate-50/50 rounded-3xl p-8 border border-slate-200/60 hover:shadow-2xl hover:border-indigo-400 hover:from-indigo-50/50 transition-all text-left space-y-6 group h-full flex flex-col"
                 >
                   <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
                     <Icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-all" />
@@ -146,7 +167,7 @@ export default function Home() {
                   <div className="text-indigo-600 font-bold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">
                     詳しく見る <ChevronRight size={16} />
                   </div>
-                </button>
+                </Link>
               );
             })}
           </div>
@@ -157,27 +178,39 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">1 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">AIスタンス診断</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    「はい」「いいえ」では測れない、あなたの本当の価値観を発見します。日々のニュースへの感想や、理想の社会像を自由に語るだけで、AIが深層にある政治的価値観を抽出。相性の良い政党や候補者を提案します。
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.diagnosis || '価値観を分析してあなたに最適な政党を提案します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">自然言語処理による深層分析</span>
+                    <span className="text-lg text-slate-700">自然言語分析</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">パーソナライズされた政策リコメンド</span>
+                    <span className="text-lg text-slate-700">パーソナライズ提案</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">匿名性の高いプライベート診断</span>
+                    <span className="text-lg text-slate-700">プライベート診断</span>
                   </li>
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-diagnosis-showcase.jpg" alt="AI diagnosis interface" className="w-full rounded-3xl shadow-2xl" />
+                <div className="w-full rounded-3xl shadow-2xl overflow-hidden">
+                  {/* AIスタンス診断ビジュアル */}
+                  <div className="relative w-full aspect-video bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-12 flex items-center justify-center overflow-hidden">
+                    <div className="absolute inset-0 opacity-30">
+                      <div className="absolute -top-10 -right-10 w-96 h-96 bg-indigo-300 rounded-full blur-3xl animate-pulse" />
+                      <div className="absolute -bottom-10 -left-10 w-96 h-96 bg-purple-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+                    </div>
+                    <div className="relative z-10 text-center space-y-4">
+                      <div className="text-6xl font-black text-indigo-600">📊</div>
+                      <p className="text-xl font-bold text-indigo-900">あなたの価値観を分析中...</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -186,27 +219,27 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">2 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">政策比較ダッシュボード</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    複雑な公約を、わかりやすくデータ化。経済、教育、安保、環境、個人の自由という5つの軸で各党を数値化し、レーダーチャートで比較。主観を排除した「データドリブン」な選挙判断を実現します。
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.policies || '各政党の政策スタンスをAIで要約。5つの政治軸ごとに、わかりやすく比較できます。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">5軸レーダーチャート比較</span>
+                    <span className="text-lg text-slate-700">AI要約による政策説明</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">政策分野別マッチングランキング</span>
+                    <span className="text-lg text-slate-700">5軸での横断的比較</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">時系列での公約変化追跡</span>
+                    <span className="text-lg text-slate-700">キーワード化された特徴</span>
                   </li>
                 </ul>
               </div>
               <div>
-                <img src="/feature-policies-showcase.jpg" alt="Policy comparison dashboard" className="w-full rounded-3xl shadow-2xl" />
+                <PolicyComparisonVisualization />
               </div>
             </div>
 
@@ -233,7 +266,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-candidates-showcase.jpg" alt="Candidate profiles" className="w-full rounded-3xl shadow-2xl" />
+                <CandidateProfileVisualization />
               </div>
             </div>
 
@@ -241,34 +274,28 @@ export default function Home() {
               <div className="space-y-8">
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">4 / 5</p>
-                  <h3 className="text-4xl font-black leading-tight">一次情報モード</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    メディアの解釈を通さない、本物の情報源にアクセス。官報、政党が発行した公式マニフェスト、国会の生中継アーカイブをダイレクトに提供。解釈はあなた自身で。最強の情報リテラシーを実現します。
+                  <h3 className="text-4xl font-black leading-tight">一次情�����モード</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.sources || '官報や国会生中継など一次情報をダイレクトに提供します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">国会発言データベース連携</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">官報DB連携</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">AIによる政策要約</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">生中継アーカイブ</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">SNS公式アカウント集約</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">用語��説</span>
                   </li>
                 </ul>
               </div>
               <div>
-                <img src="/feature-sources-showcase.jpg" alt="Primary sources interface" className="w-full rounded-3xl shadow-2xl" />
+                <SourcesVisualization />
               </div>
             </div>
 
@@ -276,28 +303,28 @@ export default function Home() {
               <div className="space-y-8 order-2 lg:order-1">
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">5 / 5</p>
-                  <h3 className="text-4xl font-black leading-tight">選挙区自動判定システム</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    GPSで現在地を取得し、瞬時に選挙区を判定。複雑な区割り変更や飛び地にも完全対応。判定後は、その選挙区の候補者一覧に直結。投票所までのルート検索も可能です。
+                  <h3 className="text-4xl font-black leading-tight">選挙区自動判定</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.district || '位置情報から選挙区を自動判定して候補者情報を表示します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">リアルタイムGPS測位</span>
+                    <span className="text-lg text-slate-700">GPS測位</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">新旧区割りの自動照合</span>
+                    <span className="text-lg text-slate-700">区割り照合</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">期日前投票所への最短ルート検索</span>
+                    <span className="text-lg text-slate-700">ルート検索</span>
                   </li>
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-district-showcase.jpg" alt="Election district detection" className="w-full rounded-3xl shadow-2xl" />
+                <DistrictVisualization />
               </div>
             </div>
           </div>
@@ -343,6 +370,39 @@ export default function Home() {
       <section className="py-16 bg-slate-50">
         <div className="max-w-7xl mx-auto px-8">
           <ParliamentaryRecordsList />
+        </div>
+      </section>
+
+      {/* Final CTA Section */}
+      <section className="py-24 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 relative overflow-hidden">
+        {/* 動的背景要素 */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        <div className="max-w-4xl mx-auto px-8 relative z-10 text-center space-y-8">
+          <div className="space-y-4">
+            <h2 className="text-5xl lg:text-6xl font-black leading-tight text-white">
+              さあ、はじめよう
+            </h2>
+            <p className="text-xl text-white/90 font-medium">
+              あなたの価値観を分析して、最適な候補者を見つけましょう
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+            <Link href="/diagnosis" className="px-12 py-5 bg-white text-indigo-600 rounded-2xl font-black text-lg hover:shadow-2xl hover:scale-105 transition-all">
+              今すぐ診断する
+            </Link>
+            <Link href="/candidates" className="px-12 py-5 bg-white/20 border-2 border-white text-white rounded-2xl font-black text-lg hover:bg-white/30 transition-all backdrop-blur">
+              候補者を見る
+            </Link>
+          </div>
+
+          <p className="text-sm text-white/70 pt-4">
+            診断は無料です。個人情報は保存されません。
+          </p>
         </div>
       </section>
 
