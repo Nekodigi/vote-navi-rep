@@ -139,7 +139,7 @@ export default function Home() {
                   <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
                     <Icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-all" />
                   </div>
-                  <div className="space-y-3 flex-1">
+                  <div className="space-y-3 flex-1" suppressHydrationWarning>
                     <h3 className="text-lg font-black text-slate-900">{feature.title}</h3>
                     <p className="text-sm text-slate-600 leading-relaxed">{feature.description}</p>
                   </div>
@@ -217,7 +217,7 @@ export default function Home() {
                   <h3 className="text-4xl font-black leading-tight">次世代候補者名鑑</h3>
                   <p className="text-xl text-slate-600 leading-relaxed">候補者の情報をワンストップで確認。議会発言、SNS、支援団体を集約表示します。</p>
                 </div>
-                <ul className="space-y-4">
+                <ul className="space-y-4" suppressHydrationWarning>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
                     <span className="text-lg text-slate-700">国会発言DB</span>
