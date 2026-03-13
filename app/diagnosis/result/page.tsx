@@ -189,8 +189,8 @@ export default function DiagnosisResultPage() {
                       )}
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
 
