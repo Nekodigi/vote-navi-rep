@@ -1,6 +1,6 @@
 'use client';
 
-// Force rebuild - cache bust rebuild: 2026-03-13-v3
+// Force rebuild - cache bust final: 2026-03-13-v4
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -76,7 +76,7 @@ export default function Home() {
     candidates: {
       title: '次世代候補者名鑑',
       description: 'ポスターや選挙公報の枠を超え、候補者のデジタル活動を網羅的に可視化。過去の議会発言、SNSでの発信頻度、主要な支援団体、そしてAIによる活動スタイル分析をワンストップで確認できます。',
-      features: ['国会発言データベース連携', 'AIによる政策3行要約', 'SNS公式アカウント集約']
+      features: ['国会発言データベース連携', 'AIによる政策要約', 'SNS公式アカウント集約']
     },
     sources: {
       title: '一次情報モード',
