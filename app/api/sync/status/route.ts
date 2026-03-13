@@ -1,85 +1,65 @@
-import { createClient } from '@/lib/supabase/server'
+import { collection, getDocs } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
-    const supabase = await createClient()
-
-    // Try to fetch from cache table, but handle gracefully if it doesn't exist
-    let cacheData = []
-    try {
-      const { data, error } = await supabase
-        .from('api_sync_cache')
-        .select('*')
-        .order('updated_at', { ascending: false })
-
-      if (!error) {
-        cacheData = data || []
-      }
-    } catch (tableError) {
-      console.warn('[API] api_sync_cache table not found, skipping cache data')
-    }
-
-    // Fetch data from actual tables to show current status
     const tableStats = []
 
+    // Fetch candidates count
     try {
-      const { count: candidateCount } = await supabase
-        .from('candidates')
-        .select('*', { count: 'exact', head: true })
-
+      const snapshot = await getDocs(collection(db, 'candidates'))
       tableStats.push({
         source: 'candidates',
         status: 'success',
-        recordCount: candidateCount || 0,
-        message: `${candidateCount || 0}名の候補者情報を保有`,
+        recordCount: snapshot.size,
+        message: `${snapshot.size}名の候補者情報を保有`,
       })
     } catch (e) {
+      console.warn('[API] Error fetching candidates:', e)
       tableStats.push({
         source: 'candidates',
         status: 'pending',
         recordCount: 0,
-        message: 'テーブル未初期化',
+        message: 'コレクション未初期化',
       })
     }
 
+    // Fetch parties count
     try {
-      const { count: partyCount } = await supabase
-        .from('parties')
-        .select('*', { count: 'exact', head: true })
-
+      const snapshot = await getDocs(collection(db, 'parties'))
       tableStats.push({
         source: 'parties',
         status: 'success',
-        recordCount: partyCount || 0,
-        message: `${partyCount || 0}政党の情報を保有`,
+        recordCount: snapshot.size,
+        message: `${snapshot.size}政党の情報を保有`,
       })
     } catch (e) {
+      console.warn('[API] Error fetching parties:', e)
       tableStats.push({
         source: 'parties',
         status: 'pending',
         recordCount: 0,
-        message: 'テーブル未初期化',
+        message: 'コレクション未初期化',
       })
     }
 
+    // Fetch parliamentary records count
     try {
-      const { count: recordCount } = await supabase
-        .from('parliamentary_records')
-        .select('*', { count: 'exact', head: true })
-
+      const snapshot = await getDocs(collection(db, 'parliamentary_records'))
       tableStats.push({
         source: 'parliamentary_records',
         status: 'success',
-        recordCount: recordCount || 0,
-        message: `${recordCount || 0}件の国会発言記録`,
+        recordCount: snapshot.size,
+        message: `${snapshot.size}件の国会発言記録`,
       })
     } catch (e) {
+      console.warn('[API] Error fetching parliamentary records:', e)
       tableStats.push({
         source: 'parliamentary_records',
         status: 'pending',
         recordCount: 0,
-        message: 'テーブル未初期化',
+        message: 'コレクション未初期化',
       })
     }
 
@@ -87,13 +67,11 @@ export async function GET() {
       success: true,
       sources: tableStats,
       totalSources: tableStats.length,
-      cacheAvailable: cacheData.length > 0,
       lastUpdated: new Date().toISOString(),
     })
   } catch (error) {
     console.error('[API] Sync status error:', error)
     
-    // Return a graceful error response with placeholder data
     return NextResponse.json(
       {
         success: true,
@@ -102,7 +80,7 @@ export async function GET() {
             source: 'database',
             status: 'initializing',
             recordCount: 0,
-            message: 'Supabaseデータベースを初期化中です',
+            message: 'Firestoreデータベースを初期化中です',
           }
         ],
         totalSources: 1,

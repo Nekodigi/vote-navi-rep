@@ -1,133 +1,77 @@
 'use client'
 
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import type { RealtimeChannel } from '@supabase/supabase-js'
+import { collection, onSnapshot, query, Query, QueryConstraint } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
 
 interface UseRealtimeDataOptions {
   enabled?: boolean
-  forceFresh?: boolean
+  constraints?: QueryConstraint[]
 }
 
 export function useRealtimeData<T>(
-  table: string,
+  collectionName: string,
   options: UseRealtimeDataOptions = {}
 ) {
   const [data, setData] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSyncing, setIsSyncing] = useState(false)
-  const channelRef = useRef<RealtimeChannel | null>(null)
-  const supabase = createClient()
-  const { enabled = true, forceFresh = false } = options
+  const unsubscribeRef = useRef<(() => void) | null>(null)
+  const { enabled = true, constraints = [] } = options
 
-  // 初回データ取得
-  const fetchData = useCallback(async () => {
+  // Firestore リアルタイムリスナー設定
+  useEffect(() => {
     if (!enabled) {
       setLoading(false)
       return
     }
 
     try {
-      setLoading(true)
-      console.log(`[v0] Fetching data from ${table}...`)
+      console.log(`[v0] Setting up Firestore listener for ${collectionName}...`)
       
-      const { data: fetchedData, error: fetchError } = await supabase
-        .from(table)
-        .select('*')
+      const ref = collection(db, collectionName)
+      const q = constraints.length > 0 ? query(ref, ...constraints) : ref
 
-      if (fetchError) {
-        console.warn(`[v0] Fetch error for ${table}:`, fetchError.message)
-        // Supabaseが設定されていない場合はデフォルト状態で継続
-        if (fetchError.message.includes('Failed to fetch') || fetchError.message.includes('CORS')) {
-          console.warn(`[v0] Supabase not initialized for ${table}. Using empty data.`)
-          setData([])
-          setError('Supabaseが設定されていません')
-        } else {
-          throw fetchError
+      const unsubscribe = onSnapshot(
+        q as Query,
+        (snapshot) => {
+          console.log(`[v0] Received ${snapshot.docs.length} records from ${collectionName}`)
+          setIsSyncing(true)
+
+          const documents = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as T[]
+
+          setData(documents)
+          setError(null)
+          
+          setTimeout(() => setIsSyncing(false), 500)
+        },
+        (err) => {
+          console.error(`[v0] Firestore listener error for ${collectionName}:`, err)
+          setError(err.message)
+          setLoading(false)
         }
-      } else {
-        setData(fetchedData as T[])
-        setError(null)
-        console.log(`[v0] Loaded ${fetchedData?.length || 0} records from ${table}`)
+      )
+
+      unsubscribeRef.current = unsubscribe
+      setLoading(false)
+
+      return () => {
+        if (unsubscribeRef.current) {
+          unsubscribeRef.current()
+        }
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'データ取得エラー'
-      console.warn(`[v0] Error fetching ${table}:`, errorMessage)
-      // エラーが発生してもアプリをクラッシュさせない
-      setData([])
+      const errorMessage = err instanceof Error ? err.message : 'Firestoreエラー'
+      console.warn(`[v0] Error setting up listener for ${collectionName}:`, errorMessage)
       setError(errorMessage)
-    } finally {
+      setData([])
       setLoading(false)
     }
-  }, [table, supabase, enabled])
+  }, [collectionName, enabled, constraints])
 
-  // リアルタイム購読設定
-  useEffect(() => {
-    if (!enabled) return
-
-    fetchData()
-
-    // リアルタイム購読を設定（Supabaseが設定されている場合のみ）
-    try {
-      const channel = supabase
-        .channel(`public:${table}:realtime`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: table,
-          },
-          (payload: any) => {
-            console.log(`[v0] Realtime update on ${table}:`, payload.eventType)
-            setIsSyncing(true)
-
-            setData((prevData) => {
-              let newData: T[]
-
-              if (payload.eventType === 'DELETE') {
-                newData = prevData.filter(
-                  (item: any) => item.id !== payload.old.id
-                )
-                console.log(`[v0] Deleted record from ${table}`)
-              } else if (payload.eventType === 'INSERT') {
-                newData = [...prevData, payload.new as T]
-                console.log(`[v0] Inserted record to ${table}`)
-              } else if (payload.eventType === 'UPDATE') {
-                newData = prevData.map((item: any) =>
-                  item.id === payload.new.id ? (payload.new as T) : item
-                )
-                console.log(`[v0] Updated record in ${table}`)
-              } else {
-                newData = prevData
-              }
-
-              setTimeout(() => setIsSyncing(false), 500)
-              return newData
-            })
-          }
-        )
-        .subscribe((status) => {
-          if (status === 'CHANNEL_ERROR') {
-            console.warn(`[v0] Channel error for ${table}`)
-            setError('リアルタイム接続エラー')
-          }
-          console.log(`[v0] Channel status for ${table}:`, status)
-        })
-
-      channelRef.current = channel
-    } catch (err) {
-      console.warn(`[v0] Failed to setup realtime for ${table}:`, err)
-    }
-
-    return () => {
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current)
-        channelRef.current = null
-      }
-    }
-  }, [table, fetchData, supabase, enabled])
-
-  return { data, loading, error, isSyncing, refetch: fetchData }
+  return { data, loading, error, isSyncing }
 }

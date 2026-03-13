@@ -1,16 +1,17 @@
-import { createClient } from '@/lib/supabase/server'
+import { collection, getDocs, orderBy, query } from 'firebase/firestore'
+import { db } from '@/lib/firebase/config'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
-    const supabase = await createClient()
+    const ref = collection(db, 'parties')
+    const q = query(ref, orderBy('created_at', 'desc'))
+    const snapshot = await getDocs(q)
 
-    const { data: parties, error } = await supabase
-      .from('parties')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    if (error) throw error
+    const parties = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }))
 
     return NextResponse.json({ parties })
   } catch (error) {
