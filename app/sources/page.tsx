@@ -31,14 +31,6 @@ export default function SourcesPage() {
       content: '地域創生と地方分権の推進こそが、日本全体の発展につながります。',
       topic: '地域・分権',
     },
-    {
-      id: '4',
-      date: '2026/03/09',
-      speaker: '子議員',
-      party: '公明党',
-      content: '子育て支援と教育投資は、未来への最高の投資です。',
-      topic: '子育て・教育',
-    },
   ];
 
   const partyColors: Record<string, string> = {
@@ -53,7 +45,6 @@ export default function SourcesPage() {
     <div className="min-h-screen bg-gradient-to-b from-orange-50 via-white to-amber-50 text-slate-900 relative">
       <SourcesBackground />
 
-      {/* Header */}
       <header className="border-b border-slate-200/40 backdrop-blur-xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-orange-600 hover:text-orange-700 font-bold transition-colors">
@@ -65,10 +56,8 @@ export default function SourcesPage() {
         </div>
       </header>
 
-      {/* Main */}
       <main className="max-w-4xl mx-auto px-8 py-12 relative z-10">
         <div className="space-y-12">
-          {/* Intro */}
           <div className="space-y-4">
             <h1 className="text-5xl font-black leading-tight">
               国会発言の<br />
@@ -79,7 +68,6 @@ export default function SourcesPage() {
             </p>
           </div>
 
-          {/* Info Box */}
           <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl p-6 space-y-3">
             <p className="font-bold text-orange-900 flex items-center gap-2">
               <FileText size={20} /> データソース
@@ -98,7 +86,6 @@ export default function SourcesPage() {
             </a>
           </div>
 
-          {/* Records List */}
           <div className="space-y-4">
             <h2 className="text-2xl font-black text-slate-900">最近の国会発言</h2>
             <div className="space-y-4">
@@ -107,9 +94,8 @@ export default function SourcesPage() {
                 return (
                   <div
                     key={record.id}
-                    className="bg-white/80 backdrop-blur border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg hover:border-orange-300 transition-all space-y-4"
+                    className="bg-white/80 backdrop-blur border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all space-y-4"
                   >
-                    {/* Header */}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 mb-2 flex-wrap">
@@ -129,12 +115,10 @@ export default function SourcesPage() {
                       </div>
                     </div>
 
-                    {/* Content */}
                     <p className="text-base text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-lg border-l-4 border-orange-500">
                       {`"${record.content}"`}
                     </p>
 
-                    {/* CTA */}
                     <div className="flex items-center justify-between">
                       <p className="text-xs text-slate-500">上記は実際の国会発言の一例です</p>
                       <a
@@ -153,7 +137,6 @@ export default function SourcesPage() {
             </div>
           </div>
 
-          {/* Why Important */}
           <div className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 rounded-2xl p-8 space-y-4">
             <h3 className="text-2xl font-black text-slate-900">なぜ一次情報が大切なのか？</h3>
             <ul className="space-y-3">
