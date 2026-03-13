@@ -3,6 +3,8 @@ import { db } from '@/lib/firebase/config'
 import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
 import { searchKokkaiAPI } from '@/lib/api/kokkai'
 
+// Cache bust - rebuild v6: 2026-03-13
+
 export const runtime = 'nodejs'
 
 interface SyncResult {
