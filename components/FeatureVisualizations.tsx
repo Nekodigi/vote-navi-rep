@@ -186,3 +186,123 @@ export const DistrictVisualization = () => (
     </div>
   </div>
 )
+
+// 5軸レーダーチャート表示コンポーネント
+export const RadarChartVisualization = ({ vector, label }: { vector?: Record<string, number>, label?: string }) => {
+  const userVector = vector || { economy: 0, government: 0, society: 0, national: 0, reform: 0 };
+  const axes = ['economy', 'government', 'society', 'national', 'reform'];
+  const labels = ['経済', '政府規模', '社会', '国家観', '改革'];
+  
+  // Normalize values to 0-100 for visualization (-1 to 1 -> 0 to 100)
+  const normalizedValues = axes.map(axis => {
+    const val = userVector[axis] || 0;
+    return Math.round(((val + 1) / 2) * 100);
+  });
+
+  const points = axes.map((_, i) => {
+    const angle = (i / axes.length) * Math.PI * 2 - Math.PI / 2;
+    const radius = 70 + (normalizedValues[i] / 100) * 50;
+    const x = 150 + radius * Math.cos(angle);
+    const y = 150 + radius * Math.sin(angle);
+    return `${x},${y}`;
+  }).join(' ');
+
+  return (
+    <div className="w-full space-y-4">
+      {label && <h3 className="text-lg font-black text-slate-900">{label}</h3>}
+      <div className="relative w-full aspect-square max-w-md mx-auto">
+        <svg viewBox="0 0 300 300" className="w-full h-full">
+          {/* Background circles */}
+          {[20, 40, 60, 80, 100].map((pct, i) => {
+            const radius = 70 + (pct / 100) * 50;
+            return (
+              <circle
+                key={`circle-${i}`}
+                cx="150"
+                cy="150"
+                r={radius}
+                fill="none"
+                stroke="#e2e8f0"
+                strokeWidth="1"
+              />
+            );
+          })}
+
+          {/* Axes lines */}
+          {axes.map((_, i) => {
+            const angle = (i / axes.length) * Math.PI * 2 - Math.PI / 2;
+            const x = 150 + 120 * Math.cos(angle);
+            const y = 150 + 120 * Math.sin(angle);
+            return (
+              <line
+                key={`axis-${i}`}
+                x1="150"
+                y1="150"
+                x2={x}
+                y2={y}
+                stroke="#cbd5e1"
+                strokeWidth="1"
+                strokeDasharray="2,2"
+              />
+            );
+          })}
+
+          {/* Data polygon */}
+          <polygon
+            points={points}
+            fill="#6366f1"
+            fillOpacity="0.2"
+            stroke="#6366f1"
+            strokeWidth="2"
+          />
+
+          {/* Data points */}
+          {axes.map((_, i) => {
+            const angle = (i / axes.length) * Math.PI * 2 - Math.PI / 2;
+            const radius = 70 + (normalizedValues[i] / 100) * 50;
+            const x = 150 + radius * Math.cos(angle);
+            const y = 150 + radius * Math.sin(angle);
+            return (
+              <circle
+                key={`point-${i}`}
+                cx={x}
+                cy={y}
+                r="4"
+                fill="#6366f1"
+              />
+            );
+          })}
+
+          {/* Labels */}
+          {axes.map((_, i) => {
+            const angle = (i / axes.length) * Math.PI * 2 - Math.PI / 2;
+            const x = 150 + 145 * Math.cos(angle);
+            const y = 150 + 145 * Math.sin(angle);
+            return (
+              <text
+                key={`label-${i}`}
+                x={x}
+                y={y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                className="text-xs font-bold fill-slate-700"
+              >
+                {labels[i]}
+              </text>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Values legend */}
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        {labels.map((lbl, i) => (
+          <div key={i} className="flex items-center justify-between p-2 bg-slate-50 rounded">
+            <span className="font-medium text-slate-700">{lbl}</span>
+            <span className="font-black text-indigo-600">{normalizedValues[i]}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
