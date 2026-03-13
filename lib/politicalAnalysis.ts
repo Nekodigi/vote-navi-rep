@@ -5,10 +5,10 @@
 
 export interface PolicyVector {
   economy: number      // -1 (interventionist) to +1 (free market)
-  welfare: number      // -1 (minimal) to +1 (expansive)
-  environment: number  // -1 (development) to +1 (conservation)
-  diplomacy: number    // -1 (pacifist) to +1 (assertive)
-  governance: number   // -1 (decentralized) to +1 (centralized)
+  government: number   // -1 (small government) to +1 (big government)
+  society: number      // -1 (traditional) to +1 (progressive)
+  national: number     // -1 (pacifist/international) to +1 (assertive/nationalist)
+  reform: number       // -1 (cautious) to +1 (reform-oriented)
 }
 
 export interface MatchResult {
@@ -36,18 +36,18 @@ export interface TaggedSpeech {
 // Policy axis labels in Japanese for explanations
 const AXIS_LABELS: Record<keyof PolicyVector, string> = {
   economy: '経済政策',
-  welfare: '社会福祉',
-  environment: '環境政策',
-  diplomacy: '外交・安保',
-  governance: '統治・行政',
+  government: '政府規模',
+  society: '社会価値',
+  national: '国家観',
+  reform: '改革姿勢',
 }
 
 const POLICY_KEYWORDS: Record<keyof PolicyVector, string[]> = {
   economy: ['経済', '税', '財政', '金融', '雇用', '賃金', 'GDP', '規制緩和', '市場', '企業'],
-  welfare: ['福祉', '社会保障', '医療', '年金', '子育て', '教育', '貧困', '支援', '育児', '介護'],
-  environment: ['環境', '気候', '再生可能', 'エネルギー', '脱炭素', '原発', 'CO2', '温暖化', '自然', '森林'],
-  diplomacy: ['外交', '安保', '防衛', '自衛隊', '米軍', '中国', '北朝鮮', '核', '平和', '条約'],
-  governance: ['行政', '地方分権', '規制', '官僚', '透明性', 'デジタル', '改革', '公務員', '中央', '憲法'],
+  government: ['福祉', '社会保障', '医療', '年金', '子育て', '教育', '貧困', '支援', '育児', '介護'],
+  society: ['文化', '価値観', '多様性', 'LGBT', '女性', '人権', '教育', 'AI', 'デジタル', '未来'],
+  national: ['外交', '安保', '防衛', '自衛隊', '米軍', '中国', '北朝鮮', '核', '平和', '条約'],
+  reform: ['改革', '行政', '規制', '官僚', '透明性', '改革', '公務員', '変革', '革新', '憲法'],
 }
 
 /**
@@ -118,11 +118,11 @@ export function generateExplanation(
 /**
  * Convert a 5-axis policy vector into a 2D ideology map position.
  * X = economic axis (economy)
- * Y = social axis (avg of welfare, environment, governance)
+ * Y = social axis (avg of government, society, reform)
  */
 export function calculateIdeologyPosition(vector: PolicyVector): IdeologyPosition {
   const x = vector.economy
-  const y = (vector.welfare + vector.environment + vector.governance) / 3
+  const y = (vector.government + vector.society + vector.reform) / 3
   return { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) }
 }
 
@@ -162,9 +162,9 @@ export function normalizePolicyVector(raw: Record<string, number>): PolicyVector
   const clamp = (v: number) => Math.max(-1, Math.min(1, v))
   return {
     economy: clamp(raw.economy ?? 0),
-    welfare: clamp(raw.welfare ?? 0),
-    environment: clamp(raw.environment ?? 0),
-    diplomacy: clamp(raw.diplomacy ?? 0),
-    governance: clamp(raw.governance ?? 0),
+    government: clamp(raw.government ?? 0),
+    society: clamp(raw.society ?? 0),
+    national: clamp(raw.national ?? 0),
+    reform: clamp(raw.reform ?? 0),
   }
 }

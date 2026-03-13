@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const axes = ['economy', 'welfare', 'environment', 'diplomacy', 'governance'] as const
+    const axes = ['economy', 'government', 'society', 'national', 'reform'] as const
 
     // Validate requested parties exist
     const validParties = parties.filter(p => p in policiesData.parties)
@@ -32,18 +32,18 @@ export async function POST(request: NextRequest) {
     // Radar chart format: { axis: [value1, value2, ...] }
     const radarData: Record<string, number[]> = {}
     for (const axis of axes) {
-      radarData[axis] = validParties.map(p => partyData[p]?.[axis] ?? 0)
+      radarData[axis] = validParties.map(p => partyData[p]?.vector?.[axis] ?? 0)
     }
 
     // Per-party details including ideology position
     const partyDetails = validParties.map(name => {
       const data = partyData[name]
-      const vector = {
-        economy: data.economy,
-        welfare: data.welfare,
-        environment: data.environment,
-        diplomacy: data.diplomacy,
-        governance: data.governance,
+      const vector = data.vector || {
+        economy: 0,
+        government: 0,
+        society: 0,
+        national: 0,
+        reform: 0,
       }
       return {
         name,
@@ -55,12 +55,15 @@ export async function POST(request: NextRequest) {
     })
 
     // Axis metadata for chart labels
-    const axisMetadata = axes.map(axis => ({
-      axis,
-      label: policiesData.axes[axis].label,
-      negative: policiesData.axes[axis].negative,
-      positive: policiesData.axes[axis].positive,
-    }))
+    const axisMetadata = axes.map(axis => {
+      const axisInfo = policiesData.axes?.[axis]
+      return {
+        axis,
+        label: axisInfo?.label ?? axis,
+        negative: axisInfo?.negative ?? '左派',
+        positive: axisInfo?.positive ?? '右派',
+      }
+    })
 
     return NextResponse.json({
       success: true,
