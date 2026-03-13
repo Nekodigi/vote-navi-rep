@@ -11,19 +11,20 @@ import { searchKokkaiSpeeches } from '@/lib/api/kokkai'
 export const runtime = 'nodejs'
 export const maxDuration = 60 // 最大60秒
 
+function formatDate(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
   try {
-    // 現在の日付
     const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    
-    // 90日前の日付を直接計算
-    const ninetyDaysAgo = new Date(today)
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
-
-    // 日付をYYYY-MM-DD形式に統一
-    const fromDate = ninetyDaysAgo.toISOString().split('T')[0]
-    const untilDate = today.toISOString().split('T')[0]
+    const untilDate = formatDate(now)
+    const oneYearAgo = new Date(now)
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
+    const fromDate = formatDate(oneYearAgo)
 
     console.log(`[Cron] Fetching speeches from ${fromDate} to ${untilDate}`)
 

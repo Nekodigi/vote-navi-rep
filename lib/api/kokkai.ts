@@ -64,16 +64,12 @@ export async function searchKokkaiSpeeches(
   if (params.startRecord) url.searchParams.set('startRecord', String(params.startRecord))
   if (params.nameOfHouse) url.searchParams.set('nameOfHouse', params.nameOfHouse)
 
-  console.log('[v0] Kokkai API request:', url.toString())
-
   const response = await fetch(url.toString(), {
     headers: { 'Accept': 'application/json' },
-    next: { revalidate: 3600 }, // 1時間キャッシュ
+    next: { revalidate: 3600 },
   })
 
   if (!response.ok) {
-    const errorText = await response.text()
-    console.log('[v0] Kokkai API error response:', errorText)
     throw new Error(`Kokkai API error: ${response.status} ${response.statusText}`)
   }
 

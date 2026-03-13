@@ -16,22 +16,25 @@ interface SyncResult {
   skipped?: number
 }
 
+// YYYY-MM-DD形式の日付文字列を生成（タイムゾーン非依存）
+function formatDate(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
   try {
-    // 現在の日付
+    // 国会は通常1〜6月（通常国会）、臨時国会は不定期
+    // 確実にデータがある期間として直近1年分を取得
     const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    
-    // 90日前の日付を直接計算
-    const ninetyDaysAgo = new Date(today)
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
-
-    // 日付をYYYY-MM-DD形式に統一
-    const fromDate = ninetyDaysAgo.toISOString().split('T')[0]
-    const untilDate = today.toISOString().split('T')[0]
+    const untilDate = formatDate(now)
+    const oneYearAgo = new Date(now)
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
+    const fromDate = formatDate(oneYearAgo)
 
     console.log(`[Sync] Fetching speeches from ${fromDate} to ${untilDate}`)
-    console.log(`[Sync] 90 days ago date: ${ninetyDaysAgo.toISOString()}, today: ${today.toISOString()}`)
 
     const result = await searchKokkaiSpeeches({
       from: fromDate,
@@ -41,7 +44,7 @@ async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }>
     const speeches = result.speechRecord ?? []
 
     if (!speeches || speeches.length === 0) {
-      console.log('[Sync] No speeches found in past 90 days')
+      console.log('[Sync] No speeches found in past 1 year')
       return { added: 0, skipped: 0 }
     }
 
