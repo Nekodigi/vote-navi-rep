@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { syncRecentSpeeches, syncSpeechesBySpeaker } from '@/lib/api/sync-to-firestore'
-
-// Cache bust - rebuild 2026-03-13
+import { db } from '@/lib/firebase/config'
+import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
+import { searchKokkaiAPI } from '@/lib/api/kokkai'
 
 export const runtime = 'nodejs'
 
@@ -14,37 +14,80 @@ interface SyncResult {
   skipped?: number
 }
 
+async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
+  try {
+    // 過去30日の発言を取得
+    const endDate = new Date()
+    const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000)
+
+    const speeches = await searchKokkaiAPI({
+      from: startDate.toISOString().split('T')[0],
+      until: endDate.toISOString().split('T')[0],
+      recordPacking: 'json'
+    })
+
+    if (!speeches || speeches.length === 0) {
+      console.log('[Sync] No speeches found in past 30 days')
+      return { added: 0, skipped: 0 }
+    }
+
+    // 既存の speech_id を取得
+    const existingDocs = await getDocs(collection(db, 'parliamentary_records'))
+    const existingIds = new Set(existingDocs.docs.map(doc => doc.get('speech_id')))
+
+    // バッチ書き込み
+    const batch = writeBatch(db)
+    let added = 0
+    let skipped = 0
+
+    for (const speech of speeches) {
+      if (!existingIds.has(speech.speechID)) {
+        const docRef = doc(collection(db, 'parliamentary_records'), speech.speechID)
+        const sanitize = (v: unknown) => (v === undefined ? null : v)
+
+        batch.set(docRef, {
+          speech_id: sanitize(speech.speechID),
+          speaker: sanitize(speech.speaker),
+          speaker_group: sanitize(speech.speakerGroup),
+          name_of_house: sanitize(speech.nameOfHouse),
+          date: sanitize(speech.date),
+          speech_content: sanitize(speech.speech),
+          url: sanitize(speech.url),
+          synced_at: serverTimestamp(),
+        })
+        added++
+      } else {
+        skipped++
+      }
+    }
+
+    if (added > 0) {
+      await batch.commit()
+    }
+
+    console.log(`[Sync] Added ${added} speeches, skipped ${skipped}`)
+    return { added, skipped }
+  } catch (error) {
+    console.error('[Sync] Error syncing speeches:', error)
+    throw error
+  }
+}
+
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
-    const speaker = searchParams.get('speaker')
-    const results: SyncResult[] = []
-
     console.log('[API] Data sync started at', new Date().toISOString())
 
-    if (speaker) {
-      // 特定議員の発言を同期
-      const stats = await syncSpeechesBySpeaker(speaker)
-      results.push({
-        source: `kokkai_speaker_${speaker}`,
-        status: 'success',
-        timestamp: new Date().toISOString(),
-        message: `${speaker} の発言を同期しました`,
-        added: stats.added,
-        skipped: stats.skipped,
-      })
-    } else {
-      // 直近30日の全発言を同期
-      const stats = await syncRecentSpeeches()
-      results.push({
+    const stats = await syncRecentSpeeches()
+    const results: SyncResult[] = [
+      {
         source: 'kokkai_recent',
         status: 'success',
         timestamp: new Date().toISOString(),
         message: '直近30日の国会発言を同期しました',
         added: stats.added,
         skipped: stats.skipped,
-      })
-    }
+      }
+    ]
 
     console.log('[API] Data sync completed', results)
 
