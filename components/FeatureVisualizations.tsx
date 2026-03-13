@@ -1,85 +1,130 @@
-// 動的なダッシュボード表現コンポーネント
+'use client'
+
+import React from 'react'
+
+// AI診断スコア表現コンポーネント - テキスト付き詳細版
 export const PolicyComparisonVisualization = () => (
-  <div className="relative w-full aspect-video bg-gradient-to-br from-indigo-50 via-white to-violet-50 rounded-3xl p-12 overflow-hidden">
-    {/* アニメーション背景グラデーション */}
-    <div className="absolute inset-0 opacity-30">
-      <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-300 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-violet-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+  <div className="relative w-full aspect-video bg-gradient-to-br from-indigo-50 via-purple-50 to-violet-50 rounded-3xl p-12 overflow-hidden shadow-xl">
+    {/* 動的グラデーション背景 */}
+    <div className="absolute inset-0 opacity-40">
+      <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-tr from-violet-400 to-indigo-400 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }} />
     </div>
 
-    {/* レーダーチャート表現 */}
-    <div className="relative z-10 flex items-center justify-center h-full">
-      <svg viewBox="0 0 300 300" className="w-80 h-80">
-        {/* 背景グリッド */}
-        <circle cx="150" cy="150" r="20" fill="none" stroke="#e0e7ff" strokeWidth="2" />
-        <circle cx="150" cy="150" r="60" fill="none" stroke="#e0e7ff" strokeWidth="2" />
-        <circle cx="150" cy="150" r="100" fill="none" stroke="#e0e7ff" strokeWidth="2" />
+    {/* コンテンツ */}
+    <div className="relative z-10 h-full flex flex-col items-center justify-center">
+      <div className="text-center space-y-6 max-w-md">
+        {/* タイトル */}
+        <div className="space-y-2">
+          <h4 className="text-2xl font-black bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">5軸政策比較</h4>
+          <p className="text-sm text-slate-600">経済 • 教育 • 安保 • 環境 • 自由</p>
+        </div>
 
-        {/* 軸 */}
-        <line x1="150" y1="50" x2="150" y2="250" stroke="#c7d2fe" strokeWidth="1" />
-        <line x1="50" y1="150" x2="250" y2="150" stroke="#c7d2fe" strokeWidth="1" />
-        <line x1="70" y1="70" x2="230" y2="230" stroke="#c7d2fe" strokeWidth="1" />
-        <line x1="230" y1="70" x2="70" y2="230" stroke="#c7d2fe" strokeWidth="1" />
-
-        {/* 政党の比較グラフ（複数）*/}
-        <polygon points="150,70 200,110 180,180 120,180 100,110" fill="#4f46e5" opacity="0.3" stroke="#4f46e5" strokeWidth="2" className="animate-pulse" />
-        <polygon points="150,85 185,120 175,170 125,170 115,120" fill="#7c3aed" opacity="0.5" stroke="#7c3aed" strokeWidth="2" style={{ animationDelay: '0.5s' }} className="animate-pulse" />
-      </svg>
-    </div>
-
-    {/* テキストラベル */}
-    <div className="absolute bottom-8 left-8 text-sm font-bold text-indigo-600">
-      5軸政策比較
-    </div>
-  </div>
-)
-
-// 候補者プロフィール表現
-export const CandidateProfileVisualization = () => (
-  <div className="relative w-full aspect-video bg-gradient-to-br from-emerald-50 via-white to-teal-50 rounded-3xl p-12 overflow-hidden flex items-center justify-center">
-    <div className="absolute inset-0 opacity-20">
-      <div className="absolute top-10 right-10 w-72 h-72 bg-emerald-300 rounded-full blur-3xl animate-bounce" />
-      <div className="absolute bottom-10 left-10 w-72 h-72 bg-teal-300 rounded-full blur-3xl animate-bounce" style={{ animationDelay: '0.5s' }} />
-    </div>
-
-    <div className="relative z-10 space-y-6">
-      {/* 複数の候補者カード表現 */}
-      <div className="flex gap-4 items-center justify-center">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="w-20 h-20 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 shadow-lg flex items-center justify-center text-white font-bold text-2xl transform hover:scale-110 transition-transform" style={{ opacity: 1 - i * 0.15 }}>
-            {String.fromCharCode(65 + i)}
-          </div>
-        ))}
-      </div>
-
-      {/* 発言回数チャート */}
-      <div className="flex items-end gap-2 justify-center h-16">
-        {[60, 85, 45].map((height, i) => (
-          <div key={i} className="w-8 bg-gradient-to-t from-indigo-500 to-indigo-300 rounded-t-lg shadow-md" style={{ height: `${height}%` }} />
-        ))}
-      </div>
-    </div>
-  </div>
-)
-
-// 一次情報表現
-export const SourcesVisualization = () => (
-  <div className="relative w-full aspect-video bg-gradient-to-br from-orange-50 via-white to-amber-50 rounded-3xl p-12 overflow-hidden">
-    <div className="absolute inset-0 opacity-25">
-      <div className="absolute -top-20 right-20 w-96 h-96 bg-orange-300 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute -bottom-20 left-20 w-96 h-96 bg-amber-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '0.8s' }} />
-    </div>
-
-    <div className="relative z-10 h-full flex items-center justify-center">
-      {/* ドキュメント/ページ表現 */}
-      <div className="space-y-4">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="w-72 h-12 bg-white rounded-lg shadow-md border-l-4 border-orange-500 p-3 flex items-center justify-between animate-slide-in" style={{ animationDelay: `${i * 0.2}s` }}>
-            <div className="flex-1 space-y-1">
-              <div className="h-2 bg-orange-200 rounded w-32" />
-              <div className="h-2 bg-orange-100 rounded w-24" />
+        {/* スコアバー表現 */}
+        <div className="space-y-3 text-left">
+          {[
+            { label: '経済政策', value: 72, color: 'from-indigo-500 to-indigo-600' },
+            { label: '教育政策', value: 85, color: 'from-purple-500 to-purple-600' },
+            { label: '安全保障', value: 65, color: 'from-violet-500 to-violet-600' },
+          ].map((item, i) => (
+            <div key={i} className="space-y-1">
+              <div className="flex justify-between text-xs font-bold">
+                <span className="text-slate-700">{item.label}</span>
+                <span className="text-indigo-600">{item.value}%</span>
+              </div>
+              <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div className={`h-full bg-gradient-to-r ${item.color}`} style={{ width: `${item.value}%` }} />
+              </div>
             </div>
-            <span className="text-orange-500 font-bold text-lg">→</span>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <div className="pt-4">
+          <button className="px-6 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-full font-bold text-sm hover:shadow-lg hover:scale-105 transition-all">
+            詳細を見る
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)
+
+// 候補者情報表現 - テキスト付き詳細版
+export const CandidateProfileVisualization = () => (
+  <div className="relative w-full aspect-video bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 rounded-3xl p-12 overflow-hidden shadow-xl">
+    {/* 動的背景 */}
+    <div className="absolute inset-0 opacity-30">
+      <div className="absolute top-1/2 -right-20 w-80 h-80 bg-gradient-to-br from-emerald-400 to-teal-400 rounded-full blur-3xl animate-bounce" />
+      <div className="absolute top-1/2 -left-20 w-80 h-80 bg-gradient-to-tr from-cyan-400 to-emerald-400 rounded-full blur-3xl animate-bounce" style={{ animationDelay: '0.5s' }} />
+    </div>
+
+    {/* コンテンツ */}
+    <div className="relative z-10 h-full flex items-center">
+      <div className="flex-1 space-y-6">
+        <div className="space-y-2">
+          <h4 className="text-2xl font-black bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">候補者情報</h4>
+          <p className="text-sm text-slate-600">国会発言回数でランキング</p>
+        </div>
+
+        {/* 候補者リスト表現 */}
+        <div className="space-y-3">
+          {[
+            { name: '田中太郎', party: '自由民主党', speeches: 42 },
+            { name: '山田花子', party: '立憲民主党', speeches: 38 },
+            { name: '佐藤次郎', party: '日本維新の会', speeches: 35 },
+          ].map((candidate, i) => (
+            <div key={i} className="flex items-center gap-3 p-3 bg-white/60 backdrop-blur rounded-lg border border-emerald-100 hover:bg-white/80 transition-all cursor-pointer group">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">
+                {candidate.name.charAt(0)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-slate-900 text-sm truncate">{candidate.name}</p>
+                <p className="text-xs text-slate-600 truncate">{candidate.party}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-black text-emerald-600 text-sm">{candidate.speeches}回</p>
+                <p className="text-xs text-slate-500">発言</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+)
+
+// 一次情報モード表現 - テキスト付き詳細版
+export const SourcesVisualization = () => (
+  <div className="relative w-full aspect-video bg-gradient-to-br from-orange-50 via-yellow-50 to-amber-50 rounded-3xl p-12 overflow-hidden shadow-xl">
+    {/* 動的背景 */}
+    <div className="absolute inset-0 opacity-35">
+      <div className="absolute -top-32 right-1/4 w-96 h-96 bg-gradient-to-br from-orange-400 to-yellow-400 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute -bottom-32 left-1/4 w-96 h-96 bg-gradient-to-tr from-amber-400 to-orange-400 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.2s' }} />
+    </div>
+
+    {/* コンテンツ */}
+    <div className="relative z-10 h-full flex items-center justify-center">
+      <div className="w-full max-w-md space-y-4">
+        <div className="space-y-2 mb-6">
+          <h4 className="text-2xl font-black bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">一次情報モード</h4>
+          <p className="text-sm text-slate-600">官報・国会生中継の原文</p>
+        </div>
+
+        {/* ドキュメント表現 */}
+        {[
+          { title: '国会会議録', date: '2026/03/12', status: '新' },
+          { title: '官報掲載事項', date: '2026/03/11', status: '更' },
+          { title: '生中継アーカイブ', date: '2026/03/10', status: '配' },
+        ].map((doc, i) => (
+          <div key={i} className="p-4 bg-white/70 backdrop-blur rounded-xl border-l-4 border-orange-500 hover:bg-white transition-all cursor-pointer group">
+            <div className="flex items-center justify-between mb-2">
+              <h5 className="font-bold text-slate-900">{doc.title}</h5>
+              <span className={`px-2 py-1 text-xs font-bold rounded text-white ${i === 0 ? 'bg-red-500' : 'bg-orange-500'}`}>
+                {doc.status}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600">{doc.date}</p>
           </div>
         ))}
       </div>
@@ -87,29 +132,55 @@ export const SourcesVisualization = () => (
   </div>
 )
 
-// 選挙区判定表現
+// 選挙区判定表現 - テキスト付き詳細版
 export const DistrictVisualization = () => (
-  <div className="relative w-full aspect-video bg-gradient-to-br from-rose-50 via-white to-pink-50 rounded-3xl p-12 overflow-hidden flex items-center justify-center">
-    <div className="absolute inset-0 opacity-20">
-      <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-rose-300 rounded-full blur-3xl animate-spin" style={{ animationDuration: '8s' }} />
-      <div className="absolute top-1/2 left-1/4 w-80 h-80 bg-pink-300 rounded-full blur-3xl animate-spin" style={{ animationDuration: '10s', animationDirection: 'reverse' }} />
+  <div className="relative w-full aspect-video bg-gradient-to-br from-rose-50 via-pink-50 to-fuchsia-50 rounded-3xl p-12 overflow-hidden shadow-xl">
+    {/* 動的背景 */}
+    <div className="absolute inset-0 opacity-25">
+      <div className="absolute top-1/2 right-1/3 w-96 h-96 bg-gradient-to-br from-rose-400 to-pink-400 rounded-full blur-3xl animate-spin" style={{ animationDuration: '8s' }} />
+      <div className="absolute top-1/2 left-1/3 w-96 h-96 bg-gradient-to-tr from-fuchsia-400 to-rose-400 rounded-full blur-3xl animate-spin" style={{ animationDuration: '10s', animationDirection: 'reverse' }} />
     </div>
 
-    <div className="relative z-10">
-      {/* GPS/マップ表現 */}
-      <div className="w-72 h-72 bg-white/50 backdrop-blur-sm rounded-3xl border-4 border-rose-300 flex items-center justify-center shadow-2xl">
-        {/* 同心円 */}
-        <svg className="w-full h-full absolute" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="80" fill="none" stroke="#f97316" opacity="0.2" strokeWidth="2" />
-          <circle cx="100" cy="100" r="60" fill="none" stroke="#f97316" opacity="0.3" strokeWidth="2" className="animate-pulse" />
-          <circle cx="100" cy="100" r="40" fill="none" stroke="#f97316" opacity="0.4" strokeWidth="2" className="animate-pulse" style={{ animationDelay: '0.3s' }} />
+    {/* コンテンツ */}
+    <div className="relative z-10 h-full flex items-center justify-center">
+      <div className="text-center space-y-6 max-w-md">
+        <div className="space-y-2">
+          <h4 className="text-2xl font-black bg-gradient-to-r from-rose-600 to-fuchsia-600 bg-clip-text text-transparent">選挙区自動判定</h4>
+          <p className="text-sm text-slate-600">現在地から選挙区を特定</p>
+        </div>
 
-          {/* 中心マーカー */}
-          <circle cx="100" cy="100" r="6" fill="#f97316" />
-        </svg>
-        <div className="text-center relative z-10">
-          <div className="text-3xl font-black text-rose-600 mb-2">📍</div>
-          <p className="text-sm font-bold text-rose-600">東京都</p>
+        {/* GPS/マップ表現 */}
+        <div className="w-64 h-64 mx-auto relative">
+          <svg viewBox="0 0 200 200" className="w-full h-full">
+            {/* 同心円 */}
+            {[80, 60, 40].map((r, i) => (
+              <circle key={i} cx="100" cy="100" r={r} fill="none" stroke="#f43f5e" opacity={0.2 + i * 0.1} strokeWidth="2" />
+            ))}
+            {/* アニメーション円 */}
+            <circle cx="100" cy="100" r="50" fill="none" stroke="#f43f5e" opacity="0.4" strokeWidth="2" className="animate-pulse" />
+            {/* 中心マーカー */}
+            <circle cx="100" cy="100" r="8" fill="#f43f5e" />
+          </svg>
+          {/* 選挙区表示 */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="text-center">
+              <div className="text-4xl mb-2">📍</div>
+              <p className="font-black text-rose-600">東京都第1区</p>
+              <p className="text-xs text-slate-600 mt-2">あなたの選挙区</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 候補者表示 */}
+        <div className="text-left bg-white/60 backdrop-blur rounded-lg p-3 space-y-2">
+          <p className="text-xs font-bold text-slate-600 uppercase">対象候補者</p>
+          <div className="flex gap-2">
+            {['田中', '山田', '佐藤'].map((name, i) => (
+              <div key={i} className="flex-1 py-2 px-3 bg-gradient-to-r from-rose-400 to-pink-400 rounded text-white font-bold text-xs text-center">
+                {name}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -128,14 +128,19 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <section className="min-h-screen flex items-center justify-center py-24 px-8">
+    <div className="min-h-screen bg-gradient-to-b from-white via-indigo-50/30 to-white text-slate-900">
+      {/* 動的背景エレメント */}
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-gradient-to-br from-indigo-300/20 to-purple-300/20 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-1/3 left-1/3 w-96 h-96 bg-gradient-to-tr from-violet-300/20 to-indigo-300/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }} />
+      </div>
+
+      <section className="min-h-screen flex items-center justify-center py-24 px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <div className="space-y-4">
             <p className="text-indigo-600 font-bold text-sm uppercase tracking-widest">Vote Navi 2026</p>
             <h1 className="text-6xl lg:text-7xl font-black leading-tight tracking-tighter">
               Voting With Data,
-              <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-600">
                 Not Bias
               </span>
@@ -145,10 +150,10 @@ export default function Home() {
             AIと一次情報で、政治をデータで判断。メディアに頼らず、自分自身で投票を選ぶ。
           </p>
           <div className="flex gap-4 justify-center pt-4">
-            <Link href="/diagnosis" className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-200">
+            <Link href="/diagnosis" className="px-10 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl font-bold text-lg hover:shadow-2xl hover:shadow-indigo-400 hover:scale-105 transition-all">
               今すぐ診断する
             </Link>
-            <button onClick={() => setSelectedFeature('diagnosis')} className="px-10 py-4 bg-white border-2 border-slate-200 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-600 transition-all">
+            <button onClick={() => setSelectedFeature('diagnosis')} className="px-10 py-4 bg-gradient-to-r from-white to-slate-50 border-2 border-slate-300 text-slate-900 rounded-2xl font-bold text-lg hover:border-indigo-500 hover:bg-indigo-50/50 transition-all">
               詳しく見る
             </button>
           </div>
@@ -171,7 +176,7 @@ export default function Home() {
                 <button
                   key={feature.id}
                   onClick={() => setSelectedFeature(feature.id)}
-                  className="bg-white rounded-3xl p-8 border border-slate-200 hover:shadow-xl hover:border-indigo-300 transition-all text-left space-y-6 group h-full flex flex-col"
+                  className="bg-gradient-to-br from-white to-slate-50/50 rounded-3xl p-8 border border-slate-200/60 hover:shadow-2xl hover:border-indigo-400 hover:from-indigo-50/50 transition-all text-left space-y-6 group h-full flex flex-col"
                 >
                   <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
                     <Icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-all" />
