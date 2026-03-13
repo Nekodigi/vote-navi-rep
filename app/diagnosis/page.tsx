@@ -13,8 +13,19 @@ interface ScoredParty {
 }
 
 interface DiagnosisResult {
-  userScores: Record<string, number>;
-  scoredParties: ScoredParty[];
+  success: boolean;
+  vector: Record<string, number>;
+  topics: string[];
+  reasoning: string;
+  ideologyPosition: { x: number; y: number };
+  partyRankings: Array<{
+    party: string;
+    score: number;
+    explanation: string;
+    alignedPolicies: string[];
+    color: string;
+    shortName: string;
+  }>;
 }
 
 const STEP_DESCRIPTIONS = {
@@ -184,33 +195,45 @@ export default function DiagnosisPage() {
 
             {/* Party Matches */}
             <div className="space-y-4">
-              {diagnosisResult.scoredParties.map((party, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all space-y-4"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-black text-slate-900">{party.name}</h3>
-                      <p className="text-sm text-slate-600 mt-2">{party.explanation}</p>
-                    </div>
-                    <div className="flex-shrink-0 text-center">
-                      <div className={`text-4xl font-black bg-gradient-to-r ${party.color} bg-clip-text text-transparent`}>
-                        {party.matchRate}%
-                      </div>
-                      <p className="text-xs text-slate-500 mt-1">相性度</p>
-                    </div>
-                  </div>
-
-                  {/* Match Bar */}
-                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              {diagnosisResult && diagnosisResult.partyRankings && diagnosisResult.partyRankings.length > 0 ? (
+                diagnosisResult.partyRankings.map((party, idx) => {
+                  const matchRate = Math.round(((party.score + 2) / 4) * 100);
+                  return (
                     <div
-                      className={`h-full rounded-full bg-gradient-to-r ${party.color}`}
-                      style={{ width: `${party.matchRate}%` }}
-                    />
-                  </div>
+                      key={idx}
+                      className="bg-white border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all space-y-4"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <h3 className="text-2xl font-black text-slate-900">{party.party}</h3>
+                          <p className="text-sm text-slate-600 mt-2">{party.explanation}</p>
+                        </div>
+                        <div className="flex-shrink-0 text-center">
+                          <div
+                            className="text-4xl font-black bg-clip-text text-transparent"
+                            style={{ backgroundImage: `linear-gradient(to right, ${party.color}, ${party.color})` }}
+                          >
+                            {matchRate}%
+                          </div>
+                          <p className="text-xs text-slate-500 mt-1">相性度</p>
+                        </div>
+                      </div>
+
+                      {/* Match Bar */}
+                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{ width: `${matchRate}%`, backgroundColor: party.color }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-center py-12">
+                  <p className="text-slate-600 font-medium">分析結果が見つかりません</p>
                 </div>
-              ))}
+              )}
             </div>
 
             {/* CTA Buttons */}
