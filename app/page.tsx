@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 import { DataSyncDashboard } from '@/components/DataSyncDashboard';
 import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList';
+import { PolicyComparisonVisualization, CandidateProfileVisualization, SourcesVisualization, DistrictVisualization } from '@/components/FeatureVisualizations';
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
@@ -213,7 +214,19 @@ export default function Home() {
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-diagnosis-showcase.jpg" alt="AI diagnosis interface" className="w-full rounded-3xl shadow-2xl" />
+                <div className="w-full rounded-3xl shadow-2xl overflow-hidden">
+                  {/* AIスタンス診断ビジュアル */}
+                  <div className="relative w-full aspect-video bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-12 flex items-center justify-center overflow-hidden">
+                    <div className="absolute inset-0 opacity-30">
+                      <div className="absolute -top-10 -right-10 w-96 h-96 bg-indigo-300 rounded-full blur-3xl animate-pulse" />
+                      <div className="absolute -bottom-10 -left-10 w-96 h-96 bg-purple-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+                    </div>
+                    <div className="relative z-10 text-center space-y-4">
+                      <div className="text-6xl font-black text-indigo-600">📊</div>
+                      <p className="text-xl font-bold text-indigo-900">あなたの価値観を分析中...</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -242,7 +255,7 @@ export default function Home() {
                 </ul>
               </div>
               <div>
-                <img src="/feature-policies-showcase.jpg" alt="Policy comparison dashboard" className="w-full rounded-3xl shadow-2xl" />
+                <PolicyComparisonVisualization />
               </div>
             </div>
 
@@ -269,7 +282,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-candidates-showcase.jpg" alt="Candidate profiles" className="w-full rounded-3xl shadow-2xl" />
+                <CandidateProfileVisualization />
               </div>
             </div>
 
@@ -298,7 +311,7 @@ export default function Home() {
                 </ul>
               </div>
               <div>
-                <img src="/feature-sources-showcase.jpg" alt="Primary sources interface" className="w-full rounded-3xl shadow-2xl" />
+                <SourcesVisualization />
               </div>
             </div>
 
@@ -327,7 +340,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="order-1 lg:order-2">
-                <img src="/feature-district-showcase.jpg" alt="Election district detection" className="w-full rounded-3xl shadow-2xl" />
+                <DistrictVisualization />
               </div>
             </div>
           </div>
