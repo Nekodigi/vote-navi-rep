@@ -168,26 +168,25 @@ export default function DiagnosisResultPage() {
                       <p className="text-base text-slate-800 leading-relaxed">{party.explanation}</p>
                     </div>
 
-                      {/* Aligned Policies */}
-                      {party.alignedPolicies && party.alignedPolicies.length > 0 && (
-                        <div className="bg-slate-50 p-4 rounded-lg">
-                          <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">
-                            特に一致しているポイント
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {party.alignedPolicies.map((policy, i) => (
-                              <span
-                                key={i}
-                                className="px-3 py-1 bg-white rounded-full text-xs font-bold border-2"
-                                style={{ borderColor: party.color, color: party.color }}
-                              >
-                                {policy}
-                              </span>
-                            ))}
-                          </div>
+                    {/* Aligned Policies */}
+                    {party.alignedPolicies && party.alignedPolicies.length > 0 && (
+                      <div className="bg-slate-50 p-4 rounded-lg">
+                        <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">
+                          特に一致しているポイント
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {party.alignedPolicies.map((policy, i) => (
+                            <span
+                              key={i}
+                              className="px-3 py-1 bg-white rounded-full text-xs font-bold border-2"
+                              style={{ borderColor: party.color, color: party.color }}
+                            >
+                              {policy}
+                            </span>
+                          ))}
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
