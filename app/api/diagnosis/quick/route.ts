@@ -5,16 +5,16 @@ import policiesData from '@/data/policies.json';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { type, sliderValues, freeText, answers, answers: lifeAnswers } = body;
+    const { type, sliders, freeText, answers, answers: lifeAnswers } = body;
 
     if (type === 'quick') {
       // Quick diagnosis: convert sliders to vector
       const vector = {
-        economy: sliderValues.economy || 0,
-        government: sliderValues.government || 0,
-        society: sliderValues.society || 0,
-        national: sliderValues.national || 0,
-        reform: sliderValues.reform || 0,
+        economy: sliders?.q1 || 0,
+        government: sliders?.q2 || 0,
+        society: sliders?.q3 || 0,
+        national: sliders?.q4 || 0,
+        reform: sliders?.q5 || 0,
       };
 
       // Generate reasoning with AI
@@ -22,11 +22,11 @@ export async function POST(req: NextRequest) {
         model: 'openai/gpt-4o-mini',
         system: 'あなたはユーザーの政治的価値観を簡潔に分析するAIです。3～4文で、ユーザーが何を大切にしていて、どのような政治的スタンスを持っているかを説明してください。日本語で回答してください。',
         prompt: `ユーザーが入力した政治軸スライダー値: 
-- 経済: ${sliderValues.economy}
-- 政府規模: ${sliderValues.government}
-- 社会価値: ${sliderValues.society}
-- 国家観: ${sliderValues.national}
-- 変化への態度: ${sliderValues.reform}
+- 経済: ${sliders?.q1 || 0}
+- 政府規模: ${sliders?.q2 || 0}
+- 社会価値: ${sliders?.q3 || 0}
+- 国家観: ${sliders?.q4 || 0}
+- 変化への態度: ${sliders?.q5 || 0}
 
 追加の自由記述: ${freeText || 'なし'}
 
@@ -66,14 +66,17 @@ export async function POST(req: NextRequest) {
       });
     } else if (type === 'simple') {
       // Simple diagnosis: convert lifestyle answers to vector
-      const avgScore = (lifeAnswers || answers)?.reduce((a: number, b: number) => a + b, 0) / ((lifeAnswers || answers)?.length || 1) || 0;
+      const lifeAnswersArray = lifeAnswers || answers || [];
+      const avgScore = lifeAnswersArray.length > 0 
+        ? lifeAnswersArray.reduce((a: number, b: number) => a + b, 0) / lifeAnswersArray.length
+        : 0;
 
       const vector = {
-        economy: (lifeAnswers?.[0] || answers?.[0] || 0) + (sliderValues.economic || 0),
+        economy: (lifeAnswersArray[0] || 0) + (sliders?.economic || 0),
         government: avgScore,
-        society: (sliderValues.social || 0),
-        national: (lifeAnswers?.[3] || answers?.[3] || 0),
-        reform: (sliderValues.change || 0),
+        society: (sliders?.social || 0),
+        national: (lifeAnswersArray[3] || 0),
+        reform: (sliders?.change || 0),
       };
 
       // Generate reasoning
