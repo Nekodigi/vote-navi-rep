@@ -3,6 +3,8 @@ import { collection, writeBatch, getDocs, doc } from 'firebase/firestore'
 import { searchKokkaiAPI } from './kokkai'
 import type { KokkaiSpeech } from './kokkai'
 
+// Cache bust - rebuild 2026-03-13
+
 interface SyncStats {
   added: number
   skipped: number

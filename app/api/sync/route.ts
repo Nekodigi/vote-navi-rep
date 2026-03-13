@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { syncRecentSpeeches, syncSpeechesBySpeaker } from '@/lib/api/sync-to-firestore'
 
+// Cache bust - rebuild 2026-03-13
+
 export const runtime = 'nodejs'
 
 interface SyncResult {
