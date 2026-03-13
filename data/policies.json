@@ -1,0 +1,103 @@
+{
+  "parties": {
+    "自由民主党": {
+      "shortName": "自民党",
+      "economy": 0.6,
+      "welfare": 0.1,
+      "environment": 0.1,
+      "diplomacy": 0.8,
+      "governance": 0.5,
+      "color": "#C8102E"
+    },
+    "立憲民主党": {
+      "shortName": "立民",
+      "economy": -0.3,
+      "welfare": 0.8,
+      "environment": 0.6,
+      "diplomacy": -0.5,
+      "governance": -0.3,
+      "color": "#004EA2"
+    },
+    "日本維新の会": {
+      "shortName": "維新",
+      "economy": 0.5,
+      "welfare": -0.1,
+      "environment": 0.2,
+      "diplomacy": 0.4,
+      "governance": -0.6,
+      "color": "#00A550"
+    },
+    "公明党": {
+      "shortName": "公明",
+      "economy": 0.1,
+      "welfare": 0.6,
+      "environment": 0.4,
+      "diplomacy": -0.1,
+      "governance": 0.2,
+      "color": "#E85298"
+    },
+    "日本共産党": {
+      "shortName": "共産",
+      "economy": -0.9,
+      "welfare": 0.9,
+      "environment": 0.7,
+      "diplomacy": -0.9,
+      "governance": -0.7,
+      "color": "#E60012"
+    },
+    "国民民主党": {
+      "shortName": "国民",
+      "economy": 0.2,
+      "welfare": 0.4,
+      "environment": 0.3,
+      "diplomacy": 0.1,
+      "governance": -0.2,
+      "color": "#F5A500"
+    },
+    "れいわ新選組": {
+      "shortName": "れいわ",
+      "economy": -0.7,
+      "welfare": 0.9,
+      "environment": 0.5,
+      "diplomacy": -0.7,
+      "governance": -0.4,
+      "color": "#E4007F"
+    },
+    "社会民主党": {
+      "shortName": "社民",
+      "economy": -0.6,
+      "welfare": 0.8,
+      "environment": 0.8,
+      "diplomacy": -0.9,
+      "governance": -0.5,
+      "color": "#007B3A"
+    }
+  },
+  "axes": {
+    "economy": {
+      "label": "経済政策",
+      "negative": "介入主義・規制強化",
+      "positive": "自由市場・規制緩和"
+    },
+    "welfare": {
+      "label": "社会福祉",
+      "negative": "給付縮小・自助",
+      "positive": "給付拡充・公助"
+    },
+    "environment": {
+      "label": "環境政策",
+      "negative": "開発優先",
+      "positive": "環境保護優先"
+    },
+    "diplomacy": {
+      "label": "外交・安保",
+      "negative": "平和主義・外交重視",
+      "positive": "積極的防衛・日米同盟強化"
+    },
+    "governance": {
+      "label": "統治・行政",
+      "negative": "地方分権・脱中央",
+      "positive": "中央集権・強い政府"
+    }
+  }
+}

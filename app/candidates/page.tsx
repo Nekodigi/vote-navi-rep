@@ -1,7 +1,5 @@
 'use client'
 
-// Force rebuild cache buster v2: 2026-03-13
-
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
