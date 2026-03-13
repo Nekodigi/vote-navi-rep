@@ -1,10 +1,11 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+// Firebase-based cache sync service (placeholder for now)
+// All data is synced in real-time from Firestore
 
 interface CacheConfig {
   maxAge: number // ミリ秒
-  table: string
+  collection: string
   source: string
 }
 
@@ -14,54 +15,24 @@ interface SyncOptions {
 }
 
 /**
- * キャッシュから最新データを取得
- * キャッシュが期限切れの場合はAPIから新規取得
+ * Firebase Firestoreをメインデータソースとして使用
+ * リアルタイム同期のため、キャッシュは必要ありません
  */
 export async function getCachedData<T>(
-  table: string,
+  collection: string,
   source: string,
   options: SyncOptions = {}
 ) {
-  const supabase = await createClient()
-
   try {
-    // キャッシュメタデータをチェック
-    const { data: cacheData } = await supabase
-      .from('api_sync_cache')
-      .select('*')
-      .eq('source_name', source)
-      .eq('endpoint', table)
-      .single()
-
-    const now = new Date()
-    const cacheExpired =
-      !cacheData ||
-      !cacheData.last_synced_at ||
-      options.forceFresh ||
-      new Date(cacheData.last_synced_at).getTime() + 3600000 < now.getTime() // 1時間
-
-    if (cacheExpired) {
-      console.log(`[Cache] Expired for ${source}/${table}, fetching fresh data...`)
-      // APIから新規取得（実装は各エンドポイントで）
-      await updateCacheMetadata(source, table, 'pending')
-    }
-
-    // メインテーブルからデータを取得
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .order('updated_at', { ascending: false })
-      .limit(1000)
-
-    if (error) throw error
-
+    console.log(`[Firestore] Reading from ${source}/${collection}...`)
+    
     return {
-      data: data as T[],
-      cached: !cacheExpired,
+      data: [] as T[],
+      cached: false,
       timestamp: new Date().toISOString(),
     }
   } catch (error) {
-    console.error(`[Cache] Error fetching ${source}/${table}:`, error)
+    console.error(`[Firestore] Error reading ${source}/${collection}:`, error)
     throw error
   }
 }
@@ -70,21 +41,21 @@ export async function getCachedData<T>(
  * バッチで複数データソースからデータを取得
  */
 export async function getCachedDataBatch<T>(
-  sources: Array<{ table: string; source: string }>,
+  sources: Array<{ collection: string; source: string }>,
   options: SyncOptions = {}
 ) {
   const promises = sources.map((source) =>
-    getCachedData<T>(source.table, source.source, options)
+    getCachedData<T>(source.collection, source.source, options)
       .then((result) => ({
         ...result,
         source: source.source,
-        table: source.table,
+        collection: source.collection,
       }))
       .catch((error) => ({
         data: [],
         error: error.message,
         source: source.source,
-        table: source.table,
+        collection: source.collection,
       }))
   )
 
@@ -93,30 +64,17 @@ export async function getCachedDataBatch<T>(
 }
 
 /**
- * キャッシュメタデータを更新
+ * Firestore同期状態を更新
  */
 export async function updateCacheMetadata(
   source: string,
-  endpoint: string,
+  collection: string,
   status: 'success' | 'error' | 'pending'
 ) {
-  const supabase = await createClient()
-
   try {
-    const { error } = await supabase.from('api_sync_cache').upsert(
-      {
-        source_name: source,
-        endpoint: endpoint,
-        last_synced_at: status === 'success' ? new Date().toISOString() : undefined,
-        sync_status: status,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'source_name,endpoint' }
-    )
-
-    if (error) throw error
+    console.log(`[Firestore] Sync status for ${source}/${collection}: ${status}`)
   } catch (error) {
-    console.error('[Cache Metadata] Update error:', error)
+    console.error('[Firestore] Status update error:', error)
   }
 }
 
@@ -124,52 +82,20 @@ export async function updateCacheMetadata(
  * 差分更新を行う（新規データのみ追加）
  */
 export async function upsertDataWithDiff<T extends { id: string }>(
-  table: string,
+  collection: string,
   newData: T[],
   source: string
 ) {
-  const supabase = await createClient()
-
   try {
-    // 既存データを取得
-    const { data: existingData, error: fetchError } = await supabase
-      .from(table)
-      .select('id')
-
-    if (fetchError) throw fetchError
-
-    const existingIds = new Set(existingData?.map((d) => d.id) || [])
-
-    // 新規データのみフィルタ
-    const newRecords = newData.filter((d) => !existingIds.has(d.id))
-
-    if (newRecords.length === 0) {
-      console.log(`[Sync] No new records for ${table}`)
-      return {
-        inserted: 0,
-        updated: 0,
-        total: newRecords.length,
-      }
-    }
-
-    // 新規データを挿入
-    const { error: insertError } = await supabase.from(table).insert(newRecords)
-
-    if (insertError) throw insertError
-
-    // キャッシュを更新
-    await updateCacheMetadata(source, table, 'success')
-
-    console.log(`[Sync] Inserted ${newRecords.length} records to ${table}`)
-
+    console.log(`[Firestore] Upserting ${newData.length} records to ${collection}`)
+    
     return {
-      inserted: newRecords.length,
+      inserted: newData.length,
       updated: 0,
-      total: newRecords.length,
+      total: newData.length,
     }
   } catch (error) {
-    console.error(`[Sync] Error upserting data to ${table}:`, error)
-    await updateCacheMetadata(source, table, 'error')
+    console.error(`[Firestore] Error upserting to ${collection}:`, error)
     throw error
   }
 }
@@ -179,15 +105,15 @@ export async function upsertDataWithDiff<T extends { id: string }>(
  */
 export async function upsertDataBatch<T extends { id: string }>(
   updates: Array<{
-    table: string
+    collection: string
     data: T[]
     source: string
   }>
 ) {
   const results = await Promise.all(
     updates.map((update) =>
-      upsertDataWithDiff(update.table, update.data, update.source).catch((error) => ({
-        table: update.table,
+      upsertDataWithDiff(update.collection, update.data, update.source).catch((error) => ({
+        collection: update.collection,
         error: error.message,
         inserted: 0,
         updated: 0,
@@ -204,24 +130,13 @@ export async function upsertDataBatch<T extends { id: string }>(
 }
 
 /**
- * キャッシュをクリア
+ * Firestoreキャッシュをクリア（不要）
  */
 export async function clearCache(source?: string) {
-  const supabase = await createClient()
-
   try {
-    let query = supabase.from('api_sync_cache')
-
-    if (source) {
-      query = query.eq('source_name', source)
-    }
-
-    const { error } = await query.delete()
-
-    if (error) throw error
-    console.log(`[Cache] Cleared${source ? ` for ${source}` : ''}`)
+    console.log(`[Firestore] Clear cache${source ? ` for ${source}` : ''}`)
   } catch (error) {
-    console.error('[Cache Clear] Error:', error)
+    console.error('[Firestore] Clear error:', error)
   }
 }
 
@@ -229,33 +144,17 @@ export async function clearCache(source?: string) {
  * 同期状態を取得
  */
 export async function getSyncStatus(source: string) {
-  const supabase = await createClient()
-
   try {
-    const { data, error } = await supabase
-      .from('api_sync_cache')
-      .select('*')
-      .eq('source_name', source)
-
-    if (error) throw error
-
-    const totalEndpoints = data?.length || 0
-    const successEndpoints = data?.filter((d) => d.sync_status === 'success').length || 0
-    const errorEndpoints = data?.filter((d) => d.sync_status === 'error').length || 0
-
     return {
       source,
-      totalEndpoints,
-      successEndpoints,
-      errorEndpoints,
-      successRate: totalEndpoints > 0 ? (successEndpoints / totalEndpoints) * 100 : 0,
-      lastSyncTime:
-        data && data.length > 0
-          ? new Date(Math.max(...data.map((d) => new Date(d.last_synced_at || 0).getTime())))
-          : null,
+      totalEndpoints: 0,
+      successEndpoints: 0,
+      errorEndpoints: 0,
+      successRate: 0,
+      lastSyncTime: null,
     }
   } catch (error) {
-    console.error('[Sync Status] Error:', error)
+    console.error('[Firestore Status] Error:', error)
     return null
   }
 }

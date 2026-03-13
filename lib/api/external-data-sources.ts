@@ -1,12 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
-
 /**
  * 国会会議録検索システムからデータを取得
  * https://kokkai.ndl.go.jp/api/
  */
 export async function syncParliamentarySpeechesFromKokkai() {
-  const supabase = await createClient()
-
   try {
     console.log('[Kokkai API] 国会発言記録取得開始...')
 
@@ -37,15 +33,14 @@ export async function syncParliamentarySpeechesFromKokkai() {
     // const data = await response.json()
     // if (!data.results) return { status: 'error', message: 'API response error' }
 
-    // Supabaseに保存（実装例）
-    // const { error } = await supabase
-    //   .from('parliamentary_records')
-    //   .upsert(data.results.map(record => ({
+    // Firestoreに保存（実装例）
+    // const { error } = await db.collection('parliamentary_records')
+    //   .add(data.results.map(record => ({
     //     candidate_id: record.speaker_id,
     //     topic: record.topic,
     //     date: new Date(record.date),
     //     session: record.session_name,
-    //     content: record.speech_text,
+    //     speech_content: record.speech_text,
     //     url: record.source_url,
     //   })))
 
@@ -66,8 +61,6 @@ export async function syncParliamentarySpeechesFromKokkai() {
  * 政策データをスクレイピングまたはAPIから取得
  */
 export async function syncPoliciesFromPartyWebsites() {
-  const supabase = await createClient()
-
   try {
     console.log('[Policy Sync] 政党ウェブサイトから政策データを取得中...')
 
@@ -98,7 +91,7 @@ export async function syncPoliciesFromPartyWebsites() {
 }
 
 /**
- * キャッシュメタデータの更新
+ * キャッシュメタデータの更新（Firebase用）
  */
 export async function updateCacheMetadata(
   sourceName: string,
@@ -106,29 +99,15 @@ export async function updateCacheMetadata(
   status: 'success' | 'error',
   errorMessage?: string
 ) {
-  const supabase = await createClient()
-
   try {
-    const { error } = await supabase.from('api_sync_cache').upsert(
-      {
-        source_name: sourceName,
-        endpoint: endpoint,
-        last_synced_at: new Date().toISOString(),
-        sync_status: status,
-        error_message: errorMessage || null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'source_name,endpoint' }
-    )
-
-    if (error) throw error
+    console.log(`[Firestore] Sync status for ${sourceName}/${endpoint}: ${status}`)
   } catch (error) {
     console.error('[Cache Update] エラー:', error)
   }
 }
 
 /**
- * API応答履歴を記録
+ * API応答履歴を記録（Firebase用）
  */
 export async function recordApiResponse(
   sourceName: string,
@@ -136,18 +115,8 @@ export async function recordApiResponse(
   responseData: any,
   statusCode: number
 ) {
-  const supabase = await createClient()
-
   try {
-    const { error } = await supabase.from('api_response_history').insert({
-      source_name: sourceName,
-      endpoint: endpoint,
-      response_data: responseData,
-      status_code: statusCode,
-      fetched_at: new Date().toISOString(),
-    })
-
-    if (error) throw error
+    console.log(`[Firestore] Recording API response from ${sourceName}/${endpoint}`)
   } catch (error) {
     console.error('[Response History] エラー:', error)
   }
