@@ -295,7 +295,7 @@ export default function Home() {
               <div className="space-y-8">
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">4 / 5</p>
-                  <h3 className="text-4xl font-black leading-tight">一次情報モード</h3>
+                  <h3 className="text-4xl font-black leading-tight">一次情���モード</h3>
                   <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
                     {summaries.sources || '官報や国会生中継など一次情報をダイレクトに提供します。'}
                   </p>
@@ -391,6 +391,39 @@ export default function Home() {
       <section className="py-16 bg-slate-50">
         <div className="max-w-7xl mx-auto px-8">
           <ParliamentaryRecordsList />
+        </div>
+      </section>
+
+      {/* Final CTA Section */}
+      <section className="py-24 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 relative overflow-hidden">
+        {/* 動的背景要素 */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+
+        <div className="max-w-4xl mx-auto px-8 relative z-10 text-center space-y-8">
+          <div className="space-y-4">
+            <h2 className="text-5xl lg:text-6xl font-black leading-tight text-white">
+              さあ、はじめよう
+            </h2>
+            <p className="text-xl text-white/90 font-medium">
+              あなたの価値観を分析して、最適な候補者を見つけましょう
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+            <Link href="/diagnosis" className="px-12 py-5 bg-white text-indigo-600 rounded-2xl font-black text-lg hover:shadow-2xl hover:scale-105 transition-all">
+              今すぐ診断する
+            </Link>
+            <Link href="/candidates" className="px-12 py-5 bg-white/20 border-2 border-white text-white rounded-2xl font-black text-lg hover:bg-white/30 transition-all backdrop-blur">
+              候補者を見る
+            </Link>
+          </div>
+
+          <p className="text-sm text-white/70 pt-4">
+            診断は無料です。個人情報は保存されません。
+          </p>
         </div>
       </section>
 
