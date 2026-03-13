@@ -19,12 +19,12 @@ export async function GET(request: NextRequest) {
   const maximumRecords = Number(searchParams.get('maximumRecords') || '20')
   const startRecord = Number(searchParams.get('startRecord') || '1')
 
-  // デフォルト期間: 直近1年
+  // デフォルト期間: 直近2年（Kokkai APIが2025年以降のデータを持たないため）
   const now = new Date()
   const defaultUntil = formatDate(now)
-  const oneYearAgo = new Date(now)
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
-  const defaultFrom = formatDate(oneYearAgo)
+  const twoYearsAgo = new Date(now)
+  twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2)
+  const defaultFrom = formatDate(twoYearsAgo)
 
   try {
     const result = await searchKokkaiSpeeches({
@@ -67,9 +67,9 @@ export async function POST(request: NextRequest) {
 
   const now = new Date()
   const defaultUntil = formatDate(now)
-  const oneYearAgo = new Date(now)
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
-  const defaultFrom = formatDate(oneYearAgo)
+  const twoYearsAgo = new Date(now)
+  twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2)
+  const defaultFrom = formatDate(twoYearsAgo)
 
   try {
     const result = await searchKokkaiSpeeches({
