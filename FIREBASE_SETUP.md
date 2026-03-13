@@ -65,78 +65,101 @@ NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_APP_ID
 
 ## ステップ 5: コレクション作成とサンプルデータ挿入
 
-Firestore コンソール > データ タブで以下の手順を実施：
+Firestore コンソール > データ タブで、以下の 5 つのコレクションを作成してください。
 
-### 1. `candidates` コレクション
-```
-フィールド例：
-- id: candidate-001
-- name: 田中太郎
-- party_id: party-001
-- election_district_id: district-001
-- bio: 衆議院議員（3期）
-- age: 45
-- profile_image_url: https://...
-- website: https://...
-- twitter: @tanaka_taro
-- created_at: 2026-03-13T00:00:00Z
-- updated_at: 2026-03-13T00:00:00Z
-```
+### 5-1. `candidates` コレクション作成手順
 
-### 2. `parties` コレクション
-```
-フィールド例：
-- id: party-001
-- name: 自由民主党
-- color: #1E40AF
-- logo_url: https://...
-- official_website: https://www.jimin.jp/
-- created_at: 2026-03-13T00:00:00Z
-- updated_at: 2026-03-13T00:00:00Z
-```
+1. 「コレクション作成」をクリック
+2. コレクション ID に `candidates` と入力
+3. 「自動生成」をクリック（最初のドキュメント ID を自動生成）
+4. 以下のフィールドを追加：
 
-### 3. `parliamentary_records` コレクション
-```
-フィールド例：
-- id: record-001
-- candidate_id: candidate-001
-- date: 2026-03-01T10:30:00Z
-- topic: 予算案
-- session: 第213回通常国会
-- speech_content: 我々は...
-- url: https://kokkai.ndl.go.jp/...
-- created_at: 2026-03-13T00:00:00Z
-```
+| フィールド名 | 型 | 値（例） |
+|----------|------|---------|
+| name | string | 田中太郎 |
+| party_id | string | party-001 |
+| election_district_id | string | district-001 |
+| bio | string | 衆議院議員（3期） |
+| age | number | 45 |
+| profile_image_url | string | https://... |
+| website | string | https://... |
+| twitter | string | @tanaka_taro |
+| created_at | timestamp | 現在時刻 |
+| updated_at | timestamp | 現在時刻 |
 
-### 4. `policies` コレクション
-```
-フィールド例：
-- id: policy-001
-- category: 経済
-- title: 成長戦略の推進
-- description: 技術革新と人への投資
-- created_at: 2026-03-13T00:00:00Z
-```
+### 5-2. `parties` コレクション作成
 
-### 5. `districts` コレクション
-```
-フィールド例：
-- id: district-001
-- name: 東京都第1区
-- code: 13001
-- prefecture: 東京都
-- created_at: 2026-03-13T00:00:00Z
-```
+コレクション ID: `parties`
 
-## ステップ 6: セキュリティルール設定（本番用）
+| フィールド名 | 型 | 値（例） |
+|----------|------|---------|
+| name | string | 自由民主党 |
+| color | string | #1E40AF |
+| logo_url | string | https://... |
+| official_website | string | https://www.jimin.jp/ |
+| created_at | timestamp | 現在時刻 |
 
-開発終了後、Firestore コンソール > ルール タブで以下を設定：
+### 5-3. `parliamentary_records` コレクション作成
+
+コレクション ID: `parliamentary_records`
+
+| フィールド名 | 型 | 値（例） |
+|----------|------|---------|
+| candidate_id | string | candidate-001 |
+| date | timestamp | 2026-03-01 |
+| topic | string | 予算案 |
+| session | string | 第213回通常国会 |
+| speech_content | string | 我々は... |
+| url | string | https://kokkai.ndl.go.jp/... |
+| created_at | timestamp | 現在時刻 |
+
+### 5-4. `policies` コレクション作成
+
+コレクション ID: `policies`
+
+| フィールド名 | 型 | 値（例） |
+|----------|------|---------|
+| category | string | 経済 |
+| title | string | 成長戦略の推進 |
+| description | string | 技術革新と人への投資 |
+| created_at | timestamp | 現在時刻 |
+
+### 5-5. `districts` コレクション作成
+
+コレクション ID: `districts`
+
+| フィールド名 | 型 | 値（例） |
+|----------|------|---------|
+| name | string | 東京都第1区 |
+| code | string | 13001 |
+| prefecture | string | 東京都 |
+| created_at | timestamp | 現在時刻 |
+
+**重要：各コレクションに最低 1 件以上のドキュメントを作成してください。**
+
+## ステップ 6: セキュリティルール設定（重要：エラー解決のため必須）
+
+Firestore コンソール > ルール タブで、以下の設定を行ってください。
+
+**現在「permission-denied」エラーが表示されている場合、このステップが未実行です。**
+
+### 6-1. ルール設定手順
+
+1. Firebase Console にログイン
+2. 左メニュー「Firestore Database」をクリック
+3. 「ルール」タブをクリック
+4. 既存ルール（deny all）を以下に置き換え
+5. 「公開」ボタンをクリック
+
+### 6-2. 開発用セキュリティルール（全読み取り許可）
+
+以下のルールをコピー&ペーストして、すべての読み取りを許可します：
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 公開読み取り
+    // 全コレクション公開読み取り許可
     match /candidates/{document=**} {
       allow read: if true;
     }
@@ -155,6 +178,36 @@ service cloud.firestore {
   }
 }
 ```
+
+### 6-3. 本番用セキュリティルール（推奨）
+
+本番環境では、認証ユーザーのみにアクセスを制限してください：
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 認証済みユーザーのみ読み取り許可
+    match /candidates/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /parties/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /parliamentary_records/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /policies/{document=**} {
+      allow read: if request.auth != null;
+    }
+    match /districts/{document=**} {
+      allow read: if request.auth != null;
+    }
+  }
+}
+```
+
+**ステップ6を実行してから、アプリケーションをリロードしてください。**
 
 ## ステップ 7: アプリケーション確認
 
