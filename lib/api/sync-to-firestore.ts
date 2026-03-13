@@ -1,122 +1,58 @@
 import { db } from '@/lib/firebase/config'
-import { collection, writeBatch, getDocs, doc } from 'firebase/firestore'
+import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
 import { searchKokkaiAPI } from './kokkai'
 import type { KokkaiSpeech } from './kokkai'
-
-// Cache bust - rebuild 2026-03-13
 
 interface SyncStats {
   added: number
   skipped: number
-  failed: number
+  errors: number
 }
 
 /**
- * 直近30日の国会発言をFirestoreに同期
+ * Sync recent parliamentary speeches (past 30 days) to Firestore
  */
 export async function syncRecentSpeeches(): Promise<SyncStats> {
-  const stats: SyncStats = { added: 0, skipped: 0, failed: 0 }
-
+  console.log('[Sync] Starting syncRecentSpeeches...')
+  
+  const stats: SyncStats = { added: 0, skipped: 0, errors: 0 }
+  
   try {
-    console.log('[Sync] Starting recent speeches sync...')
-
-    // 過去30日の発言を取得
+    // Get speeches from past 30 days
     const thirtyDaysAgo = new Date()
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
     const fromDate = thirtyDaysAgo.toISOString().split('T')[0]
 
-    const result = await searchKokkaiAPI({
+    const speeches = await searchKokkaiAPI({
       from: fromDate,
-      maximumRecords: 100,
+      recordPacking: 'LINE'
     })
 
-    if (!result.speechRecord || result.speechRecord.length === 0) {
-      console.log('[Sync] No records found for the past 30 days')
+    if (!speeches || speeches.length === 0) {
+      console.log('[Sync] No speeches found for the past 30 days')
       return stats
     }
 
-    // 既存の speech ID を取得
-    const existingDocs = await getDocs(collection(db, 'parliamentary_records'))
-    const existingIds = new Set(existingDocs.docs.map(doc => doc.id))
+    // Get existing speech IDs to avoid duplicates
+    const existingSnapshot = await getDocs(collection(db, 'parliamentary_records'))
+    const existingIds = new Set(existingSnapshot.docs.map(doc => doc.id))
 
-    // バッチで Firestore に書き込み
-    await upsertSpeeches(result.speechRecord, existingIds, stats)
+    // Batch write new speeches
+    const batch = writeBatch(db)
+    let batchSize = 0
+    const BATCH_LIMIT = 500
 
-    console.log('[Sync] Recent speeches sync complete:', stats)
-    return stats
-  } catch (error) {
-    console.error('[Sync] Error syncing recent speeches:', error)
-    stats.failed = 1
-    return stats
-  }
-}
-
-/**
- * 特定議員の発言をFirestoreに同期
- */
-export async function syncSpeechesBySpeaker(speaker: string): Promise<SyncStats> {
-  const stats: SyncStats = { added: 0, skipped: 0, failed: 0 }
-
-  try {
-    console.log(`[Sync] Starting speeches sync for speaker: ${speaker}...`)
-
-    // 過去1年の発言を取得
-    const oneYearAgo = new Date()
-    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
-    const fromDate = oneYearAgo.toISOString().split('T')[0]
-
-    const result = await searchKokkaiAPI({
-      speaker: speaker,
-      from: fromDate,
-      maximumRecords: 100,
-    })
-
-    if (!result.speechRecord || result.speechRecord.length === 0) {
-      console.log(`[Sync] No records found for speaker: ${speaker}`)
-      return stats
-    }
-
-    // 既存の speech ID を取得
-    const existingDocs = await getDocs(collection(db, 'parliamentary_records'))
-    const existingIds = new Set(existingDocs.docs.map(doc => doc.id))
-
-    // バッチで Firestore に書き込み
-    await upsertSpeeches(result.speechRecord, existingIds, stats)
-
-    console.log(`[Sync] Speeches sync for ${speaker} complete:`, stats)
-    return stats
-  } catch (error) {
-    console.error(`[Sync] Error syncing speeches for ${speaker}:`, error)
-    stats.failed = 1
-    return stats
-  }
-}
-
-/**
- * 発言をFirestoreにバッチで書き込み
- */
-async function upsertSpeeches(
-  speeches: KokkaiSpeech[],
-  existingIds: Set<string>,
-  stats: SyncStats
-): Promise<void> {
-  const batch = writeBatch(db)
-  const ref = collection(db, 'parliamentary_records')
-
-  for (const speech of speeches) {
-    try {
-      const docId = speech.speechID
-      const isNew = !existingIds.has(docId)
-
-      if (isNew) {
-        const docRef = doc(collection(db, 'parliamentary_records'), docId)
-
-        // undefined を null に変換
-        const sanitize = (v: unknown) => (v === undefined ? null : v)
-
-        batch.set(
-          docRef,
-          {
+    for (const speech of speeches) {
+      try {
+        const docId = speech.speechID
+        
+        if (!existingIds.has(docId)) {
+          const ref = doc(collection(db, 'parliamentary_records'), docId)
+          
+          // Sanitize undefined values to null for Firestore
+          const sanitize = (v: unknown) => (v === undefined ? null : v)
+          
+          batch.set(ref, {
             speech_id: sanitize(speech.speechID),
             speaker: sanitize(speech.speaker),
             speaker_group: sanitize(speech.speakerGroup),
@@ -129,29 +65,120 @@ async function upsertSpeeches(
             url: sanitize(speech.url),
             meeting_url: sanitize(speech.meetingURL),
             pdf_url: sanitize(speech.pdfURL),
-            speaker_yomi: sanitize(speech.speakerYomi),
-            speaker_role: sanitize(speech.speakerRole),
-            closing: sanitize(speech.closing),
-            synced_at: new Date().toISOString(),
+            synced_at: serverTimestamp(),
+          })
+          
+          stats.added++
+          batchSize++
+          
+          if (batchSize >= BATCH_LIMIT) {
+            await batch.commit()
+            console.log(`[Sync] Committed ${batchSize} speeches`)
+            batchSize = 0
           }
-        )
-        stats.added++
-      } else {
-        stats.skipped++
+        } else {
+          stats.skipped++
+        }
+      } catch (err) {
+        console.error('[Sync] Error processing speech:', speech.speechID, err)
+        stats.errors++
       }
-    } catch (error) {
-      console.error('[Sync] Error processing speech:', speech.speechID, error)
-      stats.failed++
     }
-  }
 
-  // バッチコミット
-  try {
-    await batch.commit()
-    console.log(`[Sync] Batch committed: ${stats.added} added, ${stats.skipped} skipped`)
+    // Commit remaining
+    if (batchSize > 0) {
+      await batch.commit()
+      console.log(`[Sync] Committed final ${batchSize} speeches`)
+    }
+
+    console.log('[Sync] syncRecentSpeeches completed:', stats)
+    return stats
   } catch (error) {
-    console.error('[Sync] Batch commit error:', error)
-    stats.failed = stats.added
-    stats.added = 0
+    console.error('[Sync] syncRecentSpeeches error:', error)
+    throw error
+  }
+}
+
+/**
+ * Sync speeches by a specific speaker to Firestore
+ */
+export async function syncSpeechesBySpeaker(speaker: string): Promise<SyncStats> {
+  console.log('[Sync] Starting syncSpeechesBySpeaker for:', speaker)
+  
+  const stats: SyncStats = { added: 0, skipped: 0, errors: 0 }
+  
+  try {
+    const speeches = await searchKokkaiAPI({
+      speaker: speaker,
+      recordPacking: 'LINE'
+    })
+
+    if (!speeches || speeches.length === 0) {
+      console.log('[Sync] No speeches found for speaker:', speaker)
+      return stats
+    }
+
+    // Get existing speech IDs
+    const existingSnapshot = await getDocs(collection(db, 'parliamentary_records'))
+    const existingIds = new Set(existingSnapshot.docs.map(doc => doc.id))
+
+    // Batch write new speeches
+    const batch = writeBatch(db)
+    let batchSize = 0
+    const BATCH_LIMIT = 500
+
+    for (const speech of speeches) {
+      try {
+        const docId = speech.speechID
+        
+        if (!existingIds.has(docId)) {
+          const ref = doc(collection(db, 'parliamentary_records'), docId)
+          
+          const sanitize = (v: unknown) => (v === undefined ? null : v)
+          
+          batch.set(ref, {
+            speech_id: sanitize(speech.speechID),
+            speaker: sanitize(speech.speaker),
+            speaker_group: sanitize(speech.speakerGroup),
+            speaker_position: sanitize(speech.speakerPosition),
+            name_of_house: sanitize(speech.nameOfHouse),
+            name_of_meeting: sanitize(speech.nameOfMeeting),
+            session: sanitize(speech.session),
+            date: sanitize(speech.date),
+            speech_content: sanitize(speech.speech),
+            url: sanitize(speech.url),
+            meeting_url: sanitize(speech.meetingURL),
+            pdf_url: sanitize(speech.pdfURL),
+            synced_at: serverTimestamp(),
+          })
+          
+          stats.added++
+          batchSize++
+          
+          if (batchSize >= BATCH_LIMIT) {
+            await batch.commit()
+            console.log(`[Sync] Committed ${batchSize} speeches for ${speaker}`)
+            batchSize = 0
+          }
+        } else {
+          stats.skipped++
+        }
+      } catch (err) {
+        console.error('[Sync] Error processing speech:', speech.speechID, err)
+        stats.errors++
+      }
+    }
+
+    // Commit remaining
+    if (batchSize > 0) {
+      await batch.commit()
+      console.log(`[Sync] Committed final ${batchSize} speeches for ${speaker}`)
+    }
+
+    console.log('[Sync] syncSpeechesBySpeaker completed:', stats)
+    return stats
+  } catch (error) {
+    console.error('[Sync] syncSpeechesBySpeaker error:', error)
+    throw error
   }
 }
