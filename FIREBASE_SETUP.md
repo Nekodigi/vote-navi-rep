@@ -31,7 +31,7 @@ const firebaseConfig = {
 
 ## ステップ 3: 環境変数の設定
 
-v0 の設定メニュー > Vars に以下の環境変数を追加：
+v0 の右上の「Settings」 > 「Vars」メニューに以下の環境変数を追加してください：
 
 ```
 NEXT_PUBLIC_FIREBASE_API_KEY=YOUR_API_KEY
@@ -41,6 +41,19 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=YOUR_SENDER_ID
 NEXT_PUBLIC_FIREBASE_APP_ID=YOUR_APP_ID
 ```
+
+**設定方法：**
+1. v0 画面右上の「Settings」ボタンをクリック
+2. 「Vars」タブを開く
+3. 各変数名をコピー&ペーストして、値を Firebase Console から取得した値に置き換える
+4. 「Save」ボタンをクリック
+
+**Firebase Console での値の取得方法：**
+1. Firebase Console でプロジェクトを開く
+2. 左メニュー「Build」> 「Authentication」をクリック
+3. 「Web」タブを選択
+4. 「Firebaseホスティング」または「Web アプリ」のコードをコピー
+5. `firebaseConfig` オブジェクトから各値を取得
 
 ## ステップ 4: Firestore の初期化
 
