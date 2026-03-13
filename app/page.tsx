@@ -245,16 +245,22 @@ export default function Home() {
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
-                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">マニフェスト原文ビューア</span>
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <span className="text-indigo-600 font-bold text-sm">✓</span>
+                    </div>
+                    <span className="text-slate-700 font-medium">国会発言データベース連携</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">国会中継タイムスタンプ検索</span>
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <span className="text-indigo-600 font-bold text-sm">✓</span>
+                    </div>
+                    <span className="text-slate-700 font-medium">AIによる政策3行要約</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">用語解説ポップアップ</span>
+                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
+                      <span className="text-indigo-600 font-bold text-sm">✓</span>
+                    </div>
+                    <span className="text-slate-700 font-medium">SNS公式アカウント集約</span>
                   </li>
                 </ul>
               </div>

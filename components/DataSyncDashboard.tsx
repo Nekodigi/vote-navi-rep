@@ -25,13 +25,26 @@ export function DataSyncDashboard() {
     try {
       const response = await fetch('/api/sync/status')
       
+      if (response.status === 404) {
+        console.warn('[v0] API route not found (404)')
+        setSyncStatus([
+          {
+            source: 'データベース',
+            status: 'idle',
+            message: 'セットアップが必要です',
+          }
+        ])
+        setIsLoading(false)
+        return
+      }
+
       if (!response.ok) {
-        console.warn('[v0] Sync status API returned non-200 status:', response.status)
+        console.warn('[v0] Sync status API returned status:', response.status)
         setSyncStatus([
           {
             source: 'Supabase接続',
-            status: 'error',
-            message: 'インテグレーション設定が必要です',
+            status: 'idle',
+            message: 'セットアップを進めてください',
           }
         ])
         setIsLoading(false)
@@ -40,12 +53,12 @@ export function DataSyncDashboard() {
 
       const contentType = response.headers.get('content-type')
       if (!contentType || !contentType.includes('application/json')) {
-        console.warn('[v0] Sync status returned non-JSON response')
+        console.warn('[v0] Non-JSON response received')
         setSyncStatus([
           {
-            source: 'Supabase接続',
-            status: 'error',
-            message: 'Supabase設定をしてください',
+            source: 'データ同期',
+            status: 'idle',
+            message: 'Supabase設定が必要です',
           }
         ])
         setIsLoading(false)
@@ -70,8 +83,8 @@ export function DataSyncDashboard() {
       setSyncStatus([
         {
           source: 'データ同期',
-          status: 'error',
-          message: 'Supabaseインテグレーションが必要です',
+          status: 'idle',
+          message: 'Supabaseセットアップが必要です',
         }
       ])
     } finally {
