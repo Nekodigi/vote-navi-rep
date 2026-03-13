@@ -18,25 +18,30 @@ interface SyncResult {
 
 async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
   try {
-    // 過去90日の発言を取得（より最新のデータを確保）
-    const endDate = new Date()
-    const startDate = new Date(endDate.getTime() - 90 * 24 * 60 * 60 * 1000)
+    // 現在の日付
+    const now = new Date()
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    
+    // 90日前の日付を直接計算
+    const ninetyDaysAgo = new Date(today)
+    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
 
     // 日付をYYYY-MM-DD形式に統一
-    const fromDate = startDate.toISOString().split('T')[0]
-    const untilDate = endDate.toISOString().split('T')[0]
+    const fromDate = ninetyDaysAgo.toISOString().split('T')[0]
+    const untilDate = today.toISOString().split('T')[0]
 
     console.log(`[Sync] Fetching speeches from ${fromDate} to ${untilDate}`)
+    console.log(`[Sync] 90 days ago date: ${ninetyDaysAgo.toISOString()}, today: ${today.toISOString()}`)
 
     const result = await searchKokkaiSpeeches({
       from: fromDate,
       until: untilDate,
-      maximumRecords: 100, // Kokkai APIの最大値は100
+      maximumRecords: 100,
     })
     const speeches = result.speechRecord ?? []
 
     if (!speeches || speeches.length === 0) {
-      console.log('[Sync] No speeches found in past 30 days')
+      console.log('[Sync] No speeches found in past 90 days')
       return { added: 0, skipped: 0 }
     }
 
