@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/firebase/config'
 import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
-import { searchKokkaiAPI } from '@/lib/api/kokkai'
+import { searchKokkaiSpeeches } from '@/lib/api/kokkai'
 
 // Cache bust - rebuild v6: 2026-03-13
 
@@ -22,11 +22,12 @@ async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }>
     const endDate = new Date()
     const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000)
 
-    const speeches = await searchKokkaiAPI({
+    const result = await searchKokkaiSpeeches({
       from: startDate.toISOString().split('T')[0],
       until: endDate.toISOString().split('T')[0],
-      recordPacking: 'json'
+      maximumRecords: 100,
     })
+    const speeches = result.speechRecord ?? []
 
     if (!speeches || speeches.length === 0) {
       console.log('[Sync] No speeches found in past 30 days')
