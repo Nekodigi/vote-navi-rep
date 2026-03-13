@@ -13,19 +13,19 @@ interface CandidateRecord {
   date: string
   speechCount: number
 }
+
+export default function CandidatesPage() {
   const [selectedCandidate, setSelectedCandidate] = useState<CandidateRecord | null>(null)
   const [candidates, setCandidates] = useState<CandidateRecord[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Kokkai APIから議員データを取得して集計
     const fetchCandidates = async () => {
       try {
         const response = await fetch('/api/kokkai/search?maximumRecords=100')
         const data = await response.json()
 
         if (data.success && data.speeches) {
-          // 議員ごとに発言を集計
           const speakerMap: Record<string, CandidateRecord> = {}
 
           data.speeches.forEach((speech: any, index: number) => {

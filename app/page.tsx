@@ -1,54 +1,31 @@
 'use client';
 
-// Force rebuild - dynamic backgrounds v8: 2026-03-13
+// Force rebuild - data size optimization v9: 2026-03-13
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
-import { DataSyncDashboard } from '@/components/DataSyncDashboard';
-import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList';
-import { PolicyComparisonVisualization, CandidateProfileVisualization, SourcesVisualization, DistrictVisualization } from '@/components/FeatureVisualizations';
+import dynamic from 'next/dynamic';
 import { DynamicBackgroundGradient } from '@/components/DynamicBackgrounds';
+
+// 動的読み込みでバンドルサイズを削減
+const DataSyncDashboard = dynamic(() => import('@/components/DataSyncDashboard').then(mod => ({ default: mod.DataSyncDashboard })), { ssr: false });
+const ParliamentaryRecordsList = dynamic(() => import('@/components/ParliamentaryRecordsList').then(mod => ({ default: mod.ParliamentaryRecordsList })), { ssr: false });
+const PolicyComparisonVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.PolicyComparisonVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const CandidateProfileVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.CandidateProfileVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const SourcesVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.SourcesVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
+const DistrictVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.DistrictVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
-  const [summaries, setSummaries] = useState<Record<string, string>>({});
+  const [summaries, setSummaries] = useState<Record<string, string>>({
+    diagnosis: '価値観を分析してあなたに最適な政党を提案します。',
+    policies: '5つの軸で各党の政策を比較できます。',
+    candidates: 'デジタル時代の候補者情報を一覧表示。',
+    sources: '官報や国会生中継など一次情報をダイレクトに提供します。',
+    district: '位置情報から選挙区を自動判定して候補者情報を表示します。'
+  });
   const [syncStatus, setSyncStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-
-  React.useEffect(() => {
-    // 長文テキストをAIで要約
-    const generateSummaries = async () => {
-      const longTexts: Record<string, string> = {
-        diagnosis: '「はい」「いいえ」では測れない、あなたの本当の価値観を発見します。日々のニュースへの感想や、理想の社会像を自由に語るだけで、AIが深層にある政治的価値観を抽出。相性の良い政党や候補者を提案します。',
-        policies: '複雑な公約を、わかりやすくデータ化。経済、教育、安保、環境、個人の自由という5つの軸で各党を数値化し、レーダーチャートで比較。主観を排除した「データドリブン」な選挙判断を実現します。',
-        candidates: 'ポスターや選挙公報の枠を超え、候補者のデジタル活動を網羅的に可視化。過去の議会発言、SNSでの発信頻度、主要な支援団体、そしてAIによる活動スタイル分析をワンストップで確認できます。',
-        sources: '情報のバイアスを極限まで排除するための、上級者向けモード。メディアによる要約を一切通さず、官報や政党が発行した原文、国会の生中継アーカイブにのみ焦点。AIは翻訳と用語解説の補助のみを行います。',
-        district: 'GPSと最新の国土地理院データを組み合わせ、あなたが今立っている場所がどの選挙区に属するかを瞬時に判定。区割りの変更や、複雑な「飛び地」にも完全対応します。'
-      }
-
-      try {
-        const summaryResults: Record<string, string> = {}
-        for (const [key, text] of Object.entries(longTexts)) {
-          const response = await fetch('/api/summarize', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, maxLength: 60 })
-          })
-          const data = await response.json()
-          if (data.success) {
-            summaryResults[key] = data.summary
-          } else {
-            summaryResults[key] = text.substring(0, 60) + '...'
-          }
-        }
-        setSummaries(summaryResults)
-      } catch (error) {
-        console.error('[v0] Summary generation error:', error)
-      }
-    }
-
-    generateSummaries()
-  }, [])
 
   const handleSyncData = async () => {
     setSyncStatus('loading')
