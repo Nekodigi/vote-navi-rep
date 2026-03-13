@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 import { DataSyncDashboard } from '@/components/DataSyncDashboard';
+import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList';
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
@@ -338,7 +339,14 @@ export default function Home() {
         </div>
       </section>
 
-      {selectedFeature && (
+      {/* Parliamentary Records Section */}
+      <section className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-8">
+          <ParliamentaryRecordsList />
+        </div>
+      </section>
+
+      {/* Footer Modal */}
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-8 z-50">
           <div className="bg-white rounded-4xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-12 space-y-6">
             <button

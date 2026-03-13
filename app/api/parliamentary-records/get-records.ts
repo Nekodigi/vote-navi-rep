@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     const candidateId = searchParams.get('candidate_id')
     const recordLimit = parseInt(searchParams.get('limit') || '50')
 
-    let constraints = []
+    let constraints: any[] = []
     if (candidateId) {
       constraints.push(where('candidate_id', '==', candidateId))
     }
@@ -18,6 +18,8 @@ export async function GET(request: Request) {
     const ref = collection(db, 'parliamentary_records')
     const q = query(ref, ...constraints)
     const snapshot = await getDocs(q)
+
+    console.log('[API] Parliamentary records - Found', snapshot.size, 'records')
 
     const records = snapshot.docs.map(doc => ({
       id: doc.id,

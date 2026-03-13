@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { collection, onSnapshot, query, Query, QueryConstraint } from 'firebase/firestore'
 import { db } from '@/lib/firebase/config'
 
@@ -16,9 +16,11 @@ export function useRealtimeData<T>(
   const [data, setData] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [isSyncing, setIsSyncing] = useState(false)
   const unsubscribeRef = useRef<(() => void) | null>(null)
   const { enabled = true, constraints = [] } = options
+
+  // constraints を安定化させて無限ループを防ぐ
+  const constraintsKey = useMemo(() => JSON.stringify(constraints), [constraints])
 
   // Firestore リアルタイムリスナー設定
   useEffect(() => {
@@ -31,13 +33,12 @@ export function useRealtimeData<T>(
       console.log(`[v0] Setting up Firestore listener for ${collectionName}...`)
       
       const ref = collection(db, collectionName)
-      const q = constraints.length > 0 ? query(ref, ...constraints) : ref
+      const q = constraints.length > 0 ? query(ref, ...constraints) : (ref as Query)
 
       const unsubscribe = onSnapshot(
-        q as Query,
+        q,
         (snapshot) => {
           console.log(`[v0] Received ${snapshot.docs.length} records from ${collectionName}`)
-          setIsSyncing(true)
 
           const documents = snapshot.docs.map(doc => ({
             id: doc.id,
@@ -46,8 +47,7 @@ export function useRealtimeData<T>(
 
           setData(documents)
           setError(null)
-          
-          setTimeout(() => setIsSyncing(false), 500)
+          setLoading(false)
         },
         (err) => {
           console.error(`[v0] Firestore listener error for ${collectionName}:`, err)
@@ -57,7 +57,6 @@ export function useRealtimeData<T>(
       )
 
       unsubscribeRef.current = unsubscribe
-      setLoading(false)
 
       return () => {
         if (unsubscribeRef.current) {
@@ -71,7 +70,7 @@ export function useRealtimeData<T>(
       setData([])
       setLoading(false)
     }
-  }, [collectionName, enabled, constraints])
+  }, [collectionName, enabled, constraintsKey])
 
-  return { data, loading, error, isSyncing }
+  return { data, loading, error }
 }
