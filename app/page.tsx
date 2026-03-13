@@ -160,9 +160,9 @@ export default function Home() {
                   <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
                     <Icon className="w-7 h-7 text-indigo-600 group-hover:text-white transition-all" />
                   </div>
-                  <div className="space-y-3 flex-1" suppressHydrationWarning>
-                    <h3 className="text-lg font-black text-slate-900">{feature.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{feature.description}</p>
+                  <div className="space-y-3 flex-1">
+                    <h3 className="text-lg font-black text-slate-900" suppressHydrationWarning>{feature.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed" suppressHydrationWarning>{feature.description}</p>
                   </div>
                   <div className="text-indigo-600 font-bold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">
                     詳しく見る <ChevronRight size={16} />
