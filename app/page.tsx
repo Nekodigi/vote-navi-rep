@@ -215,20 +215,20 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">3 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">次世代候補者名鑑</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">候補者の活動を詳細に可視化。国会発言、SNS、所属団体の情報を一つの画面に集約します。</p>
+                  <p className="text-xl text-slate-600 leading-relaxed">候補者の情報をワンストップで確認。議会発言、SNS、支援団体を集約表示します。</p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">国会発言データベース連携</span>
+                    <span className="text-lg text-slate-700">国会発言DB</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">AIによる政策要約</span>
+                    <span className="text-lg text-slate-700">政策要約</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">SNS公式アカウント集約</span>
+                    <span className="text-lg text-slate-700">SNS集約</span>
                   </li>
                 </ul>
               </div>
