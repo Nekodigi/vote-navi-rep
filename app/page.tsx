@@ -326,9 +326,6 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-                  </li>
-                </ul>
-              </div>
               <div className="order-1 lg:order-2">
                 <img src="/feature-district-showcase.jpg" alt="Election district detection" className="w-full rounded-3xl shadow-2xl" />
               </div>
