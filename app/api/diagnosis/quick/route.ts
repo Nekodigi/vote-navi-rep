@@ -8,13 +8,13 @@ export async function POST(req: NextRequest) {
     const { type, sliders, freeText, answers, answers: lifeAnswers } = body;
 
     if (type === 'quick') {
-      // Quick diagnosis: convert sliders to vector, normalize from 0-100 to -1 to 1
+      // Quick diagnosis: convert sliders to vector, normalize from -100 to 100 to -1 to 1
       const vector = {
-        economy: (sliders?.q1 || 0) / 50 - 1,
-        government: (sliders?.q2 || 0) / 50 - 1,
-        society: (sliders?.q3 || 0) / 50 - 1,
-        national: (sliders?.q4 || 0) / 50 - 1,
-        reform: (sliders?.q5 || 0) / 50 - 1,
+        economy: (sliders?.q1 || 0) / 100,
+        government: (sliders?.q2 || 0) / 100,
+        society: (sliders?.q3 || 0) / 100,
+        national: (sliders?.q4 || 0) / 100,
+        reform: (sliders?.q5 || 0) / 100,
       };
 
       console.log('[v0] User vector:', vector);
@@ -92,13 +92,13 @@ export async function POST(req: NextRequest) {
       // Simple diagnosis: convert lifestyle answers to vector, normalize to -1 to 1
       const lifeAnswersArray = lifeAnswers || answers || [];
       
-      // Normalize each answer from 0-100 to -1 to 1
-      const normalizedAnswers = lifeAnswersArray.map((val: number) => (val || 0) / 50 - 1);
+      // Normalize each answer from -100 to 100 range to -1 to 1
+      const normalizedAnswers = lifeAnswersArray.map((val: number) => (val || 0) / 100);
       const avgScore = normalizedAnswers.length > 0 
         ? normalizedAnswers.reduce((a: number, b: number) => a + b, 0) / normalizedAnswers.length
         : 0;
 
-      // Normalize sliders values too (assuming 0-100 range)
+      // Map normalized answers to each axis
       const vector = {
         economy: normalizedAnswers[0] || 0,
         government: avgScore,

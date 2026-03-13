@@ -85,15 +85,15 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   try {
     const partyData = policiesData.parties as Record<string, any>
-    const axes = ['economy', 'welfare', 'environment', 'diplomacy', 'governance'] as const
+    const axes = ['economy', 'government', 'society', 'national', 'reform'] as const
 
     const parties = Object.entries(partyData).map(([name, data]) => {
-      const vector = {
-        economy: data.economy,
-        welfare: data.welfare,
-        environment: data.environment,
-        diplomacy: data.diplomacy,
-        governance: data.governance,
+      const vector = data.vector || {
+        economy: 0,
+        government: 0,
+        society: 0,
+        national: 0,
+        reform: 0,
       }
       return {
         name,
@@ -104,12 +104,15 @@ export async function GET() {
       }
     })
 
-    const axisMetadata = axes.map(axis => ({
-      axis,
-      label: policiesData.axes[axis].label,
-      negative: policiesData.axes[axis].negative,
-      positive: policiesData.axes[axis].positive,
-    }))
+    const axisMetadata = axes.map(axis => {
+      const axisInfo = policiesData.axes?.[axis]
+      return {
+        axis,
+        label: axisInfo?.label ?? axis,
+        negative: axisInfo?.negative ?? '左派',
+        positive: axisInfo?.positive ?? '右派',
+      }
+    })
 
     return NextResponse.json({
       success: true,
