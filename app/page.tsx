@@ -213,7 +213,7 @@ export default function Home() {
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">3 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">次世代候補者名鑑</h3>
                   <p className="text-xl text-slate-600 leading-relaxed">
-                    ポスターと選挙公報だけでは知り得ない、候補者の本当の活動を可視化。国会での発言記録、SNSでの発信、支援団体など、すべての情報を一つの画面に集約。デジタル時代の候補者研究を実現します。
+                    {'ポスターと選挙公報だけでは知り得ない、候補者の本当の活動を可視化。国会での発言記録、SNSでの発信、支援団体など、すべての情報を一つの画面に集約。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
