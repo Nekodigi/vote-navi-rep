@@ -194,9 +194,15 @@ export const RadarChartVisualization = ({ vector, label }: { vector?: Record<str
   const labels = ['経済', '政府規模', '社会', '国家観', '改革'];
   
   // Normalize values to 0-100 for visualization (-1 to 1 -> 0 to 100)
+  // Vector is in range -1 to 1, convert to 0-100 and clamp
   const normalizedValues = axes.map(axis => {
     const val = userVector[axis] || 0;
-    return Math.round(((val + 1) / 2) * 100);
+    // Clamp to -1 to 1 range to prevent overflow
+    const clamped = Math.max(-1, Math.min(1, val));
+    // Convert -1 to 1 -> 0 to 100
+    const normalized = (clamped + 1) / 2 * 100;
+    // Round to 1 decimal place
+    return Math.round(normalized * 10) / 10;
   });
 
   const points = axes.map((_, i) => {

@@ -16,7 +16,7 @@ const QUICK_QUESTIONS = [
   },
   {
     id: 'q2',
-    axis: 'governance',
+    axis: 'government',
     label: '政府の大きさ',
     description: '小さな政府と大きな政府、どちらが理想的？',
     left: '小さな政府',
@@ -24,7 +24,7 @@ const QUICK_QUESTIONS = [
   },
   {
     id: 'q3',
-    axis: 'social',
+    axis: 'society',
     label: '社会価値',
     description: '伝統を重視するか、多様性を重視するか？',
     left: '伝統重視',
@@ -32,16 +32,16 @@ const QUICK_QUESTIONS = [
   },
   {
     id: 'q4',
-    axis: 'diplomacy',
-    label: '外交',
+    axis: 'national',
+    label: '国家観',
     description: 'ナショナル重視か国際協調重視か？',
     left: 'ナショナル重視',
     right: '国際協調重視',
   },
   {
     id: 'q5',
-    axis: 'change',
-    label: '政治姿勢',
+    axis: 'reform',
+    label: '改革姿勢',
     description: '安定重視か改革重視か？',
     left: '安定重視',
     right: '改革重視',
