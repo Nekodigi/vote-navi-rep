@@ -1,16 +1,17 @@
 import { db } from '@/lib/firebase/config'
 import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
-import { searchKokkaiAPI } from './kokkai'
+import { searchKokkaiSpeeches } from './kokkai'
 
 export async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
   const endDate = new Date()
   const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000)
 
-  const speeches = await searchKokkaiAPI({
+  const result = await searchKokkaiSpeeches({
     from: startDate.toISOString().split('T')[0],
     until: endDate.toISOString().split('T')[0],
-    recordPacking: 'json',
+    maximumRecords: 100,
   })
+  const speeches = result.speechRecord ?? []
 
   if (!speeches || speeches.length === 0) {
     return { added: 0, skipped: 0 }
@@ -50,10 +51,11 @@ export async function syncRecentSpeeches(): Promise<{ added: number; skipped: nu
 }
 
 export async function syncSpeechesBySpeaker(speaker: string): Promise<{ added: number; skipped: number }> {
-  const speeches = await searchKokkaiAPI({
+  const result = await searchKokkaiSpeeches({
     speaker,
-    recordPacking: 'json',
+    maximumRecords: 100,
   })
+  const speeches = result.speechRecord ?? []
 
   if (!speeches || speeches.length === 0) {
     return { added: 0, skipped: 0 }
