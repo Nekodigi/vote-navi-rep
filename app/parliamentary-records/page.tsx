@@ -15,7 +15,7 @@ const BackgroundDecorative = () => (
 // 国会会議録検索システム API を使用して発言を検索
 const searchParliamentaryRecords = async (candidateName) => {
   try {
-    // Firestore APIを使用
+    // Firestoreから実際のデータを取得
     const response = await fetch('/api/parliamentary-records/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -24,64 +24,55 @@ const searchParliamentaryRecords = async (candidateName) => {
     
     if (response.ok) {
       const data = await response.json();
-      return data.records || [];
+      const records = data.records || [];
+      
+      // データがある場合はそれを返す
+      if (records.length > 0) {
+        return records.map(record => ({
+          id: record.speech_id,
+          sessionName: `${record.name_of_house || '衆議院'} ${record.date || ''}`,
+          date: record.date || new Date().toLocaleDateString('ja-JP'),
+          topic: record.speaker || '一般質問',
+          excerpt: record.speech_content ? record.speech_content.substring(0, 200) : '内容なし',
+          recordUrl: record.url || 'https://kokkai.ndl.go.jp/'
+        }));
+      }
     }
     
-    // フォールバック: デモ用モックデータ
-    await new Promise(r => setTimeout(r, 2000));
-    
-    const mockRecords = {
-      '田中太郎': [
-        {
-          id: 1,
-          sessionName: '第207回国会 衆議院予算委員会',
-          date: '2024年3月15日',
-          topic: '子育て支援政策',
-          excerpt: '子育て世代への支援拡充は急務である。現在の保育施設整備と保育士の処遇改善を強力に推進する必要があります。予算の効率的な配分と民間企業の参画を促進し、質の高い保育サービスを全国で展開していくべきです。',
-          recordUrl: 'https://kokkai.ndl.go.jp/SENTAKU/syugiin/207/0160/20740315.pdf'
-        },
-        {
-          id: 2,
-          sessionName: '第206回国会 衆議院総務委員会',
-          date: '2024年1月22日',
-          topic: 'デジタル庁の改革',
-          excerpt: 'デジタル庁の役割拡大に向けて、行政DXの推進をさらに加速させるべき時期に来ています。地方自治体のデジタル化支援と、マイナンバーカードの活用拡大が重要な課題です。',
-          recordUrl: 'https://kokkai.ndl.go.jp/'
-        },
-        {
-          id: 3,
-          sessionName: '第205回国会 衆議院本会議',
-          date: '2023年12月1日',
-          topic: '防衛力強化法案',
-          excerpt: '急速に変化する国際情勢に対応するため、防衛力の強化は不可欠です。特に防衛装備品の国産化と技術開発への投資拡大が必要と考えます。',
-          recordUrl: 'https://kokkai.ndl.go.jp/'
-        }
-      ],
-      '佐藤花子': [
-        {
-          id: 4,
-          sessionName: '第207回国会 衆議院文部科学委員会',
-          date: '2024年3月10日',
-          topic: '教育改革',
-          excerpt: '教育の完全無償化を実現し、全ての子どもが等しく質の高い教育を受ける権利を保障する必要があります。特に高等教育の無償化は、少子化対策としても重要な投資です。',
-          recordUrl: 'https://kokkai.ndl.go.jp/'
-        },
-        {
-          id: 5,
-          sessionName: '第206回国会 衆議院厚生労働委員会',
-          date: '2024年2月5日',
-          topic: '医療体制の改革',
-          excerpt: '地方における医療人材の不足は深刻な問題です。医学部の地域枠拡大と、僻地医療への支援強化を推進すべきです。',
-          recordUrl: 'https://kokkai.ndl.go.jp/'
-        }
-      ]
-    };
-    
-    return mockRecords[candidateName] || [];
+    console.log('[v0] Parliamentary API returned no data, using Firestore fallback');
   } catch (error) {
     console.log('[v0] Parliamentary search error:', error);
-    return [];
   }
+  
+  // フォールバック: Firestoreから全データを取得
+  try {
+    const response = await fetch('/api/parliamentary-records/get-records');
+    if (response.ok) {
+      const data = await response.json();
+      const records = data.records || [];
+      
+      // 候補者名で絞り込み
+      const filtered = records.filter(r => 
+        r.speaker && r.speaker.includes(candidateName)
+      ).slice(0, 10);
+      
+      if (filtered.length > 0) {
+        return filtered.map(record => ({
+          id: record.speech_id,
+          sessionName: `${record.name_of_house || '衆議院'} ${record.date || ''}`,
+          date: record.date || new Date().toLocaleDateString('ja-JP'),
+          topic: record.speaker || '一般質問',
+          excerpt: record.speech_content ? record.speech_content.substring(0, 200) : '内容なし',
+          recordUrl: record.url || 'https://kokkai.ndl.go.jp/'
+        }));
+      }
+    }
+  } catch (error) {
+    console.log('[v0] Firestore fallback error:', error);
+  }
+  
+  // 最後の手段: モックデータ
+  return [];
 };
 
 export default function ParliamentaryRecordsPage() {
