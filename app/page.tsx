@@ -224,7 +224,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">AIによる政策3行要約</span>
+                    <span className="text-lg text-slate-700">AIによる政策要約</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
@@ -257,7 +257,7 @@ export default function Home() {
                     <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
                       <span className="text-indigo-600 font-bold text-sm">✓</span>
                     </div>
-                    <span className="text-slate-700 font-medium">AIによる政策3行要約</span>
+                    <span className="text-slate-700 font-medium">AIによる政策要約</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
