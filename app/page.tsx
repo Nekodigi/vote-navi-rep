@@ -1,5 +1,7 @@
 'use client';
 
+// Force rebuild - cache bust: 2026-03-13
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
