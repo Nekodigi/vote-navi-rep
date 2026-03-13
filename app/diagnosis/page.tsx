@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Loader, Send, CheckCircle, Heart, Zap } from 'lucide-react';
+import { ChevronLeft, Loader, Send, CheckCircle, Heart, Zap, Brain } from 'lucide-react';
 import { DiagnosisBackground } from '@/components/DynamicBackgrounds';
+import { PolicyComparisonVisualization } from '@/components/FeatureVisualizations';
 
 interface ScoredParty {
   name: string;
@@ -193,38 +194,93 @@ export default function DiagnosisPage() {
               </p>
             </div>
 
-            {/* Party Matches */}
+            {/* AI Comment Section */}
+            {diagnosisResult.reasoning && (
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-indigo-200 rounded-2xl p-6 space-y-3">
+                <p className="font-bold text-indigo-900 flex items-center gap-2">
+                  <Brain size={20} /> AIの分析コメント
+                </p>
+                <p className="text-slate-700 leading-relaxed">{diagnosisResult.reasoning}</p>
+              </div>
+            )}
+
+            {/* Policy Comparison Visualization */}
             <div className="space-y-4">
+              <h3 className="text-xl font-black">あなたの政治的スタンス</h3>
+              <PolicyComparisonVisualization />
+            </div>
+
+            {/* Party Matches - Detailed Explanation */}
+            <div className="space-y-6">
+              <h3 className="text-2xl font-black">各政党とのマッチ度詳細</h3>
               {diagnosisResult && diagnosisResult.partyRankings && diagnosisResult.partyRankings.length > 0 ? (
                 diagnosisResult.partyRankings.map((party, idx) => {
-                  const matchRate = Math.round(((party.score + 2) / 4) * 100);
+                  const matchRate = Math.min(100, Math.max(0, party.score)); // Score is already 0-100
+                  
                   return (
                     <div
                       key={idx}
-                      className="bg-white border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all space-y-4"
+                      className="bg-white border-2 border-slate-200 rounded-2xl p-8 hover:shadow-lg transition-all space-y-6"
                     >
+                      {/* Header with Match Rate */}
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
-                          <h3 className="text-2xl font-black text-slate-900">{party.party}</h3>
-                          <p className="text-sm text-slate-600 mt-2">{party.explanation}</p>
+                          <div className="flex items-center gap-3 mb-2">
+                            <h3 className="text-3xl font-black text-slate-900">{party.party}</h3>
+                            <span className="px-3 py-1 rounded-full text-sm font-bold text-white" style={{ backgroundColor: party.color }}>
+                              第{idx + 1}位
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex-shrink-0 text-center">
+                        <div className="flex-shrink-0 text-center space-y-1">
                           <div
-                            className="text-4xl font-black bg-clip-text text-transparent"
-                            style={{ backgroundImage: `linear-gradient(to right, ${party.color}, ${party.color})` }}
+                            className="text-5xl font-black"
+                            style={{ color: party.color }}
                           >
                             {matchRate}%
                           </div>
-                          <p className="text-xs text-slate-500 mt-1">相性度</p>
+                          <p className="text-xs font-bold text-slate-500 uppercase">相性度</p>
                         </div>
                       </div>
 
                       {/* Match Bar */}
-                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all"
                           style={{ width: `${matchRate}%`, backgroundColor: party.color }}
                         />
+                      </div>
+
+                      {/* Detailed Explanation */}
+                      <div className="space-y-4 border-t border-slate-200 pt-6">
+                        <div className="space-y-3">
+                          <p className="text-sm font-bold text-slate-600 uppercase tracking-widest">
+                            なぜこの相性度なのか
+                          </p>
+                          <p className="text-base text-slate-800 leading-relaxed">
+                            {party.explanation}
+                          </p>
+                        </div>
+
+                        {/* Aligned Policies */}
+                        {party.alignedPolicies && party.alignedPolicies.length > 0 && (
+                          <div className="space-y-2 bg-slate-50 p-4 rounded-lg">
+                            <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
+                              特に一致しているポイント
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {party.alignedPolicies.map((policy, i) => (
+                                <span
+                                  key={i}
+                                  className="px-3 py-1 bg-white rounded-full text-xs font-bold border-2"
+                                  style={{ borderColor: party.color, color: party.color }}
+                                >
+                                  {policy}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -237,7 +293,7 @@ export default function DiagnosisPage() {
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex gap-4">
+            <div className="flex gap-4 pt-4">
               <button
                 onClick={handleReset}
                 className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl font-bold transition-colors"

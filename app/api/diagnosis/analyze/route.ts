@@ -78,11 +78,11 @@ export async function POST(request: NextRequest) {
       success: true,
       vector: userVector,
       topics: raw.topics ?? [],
-      reasoning: raw.reasoning ?? '',
+      reasoning: raw.reasoning ?? '入力いただいた意見を分析させていただきました。',
       ideologyPosition,
       partyRankings: rankings.map(r => ({
         party: r.candidate,
-        score: r.score,
+        score: Math.min(100, Math.max(0, r.score)), // Ensure 0-100 range
         explanation: r.explanation,
         alignedPolicies: r.alignedPolicies,
         color: (policiesData.parties as any)[r.candidate]?.color ?? '#6366f1',
