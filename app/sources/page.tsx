@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ChevronLeft, FileText, ExternalLink, Calendar, User } from 'lucide-react';
+import { ChevronLeft, FileText, ExternalLink, Calendar } from 'lucide-react';
 import { SourcesBackground } from '@/components/DynamicBackgrounds';
 
 export default function SourcesPage() {
@@ -131,7 +131,7 @@ export default function SourcesPage() {
 
                     {/* Content */}
                     <p className="text-base text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-lg border-l-4 border-orange-500">
-                      "{record.content}"
+                      {`"${record.content}"`}
                     </p>
 
                     {/* CTA */}
