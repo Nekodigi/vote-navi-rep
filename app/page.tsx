@@ -2,7 +2,7 @@
 
 // Force rebuild - cache bust hydration fix v7: 2026-03-13
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 import { DataSyncDashboard } from '@/components/DataSyncDashboard';
@@ -10,24 +10,60 @@ import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList'
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
+  const [summaries, setSummaries] = useState<Record<string, string>>({});
   const [syncStatus, setSyncStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
+  React.useEffect(() => {
+    // 長文テキストをAIで要約
+    const generateSummaries = async () => {
+      const longTexts: Record<string, string> = {
+        diagnosis: '「はい」「いいえ」では測れない、あなたの本当の価値観を発見します。日々のニュースへの感想や、理想の社会像を自由に語るだけで、AIが深層にある政治的価値観を抽出。相性の良い政党や候補者を提案します。',
+        policies: '複雑な公約を、わかりやすくデータ化。経済、教育、安保、環境、個人の自由という5つの軸で各党を数値化し、レーダーチャートで比較。主観を排除した「データドリブン」な選挙判断を実現します。',
+        candidates: 'ポスターや選挙公報の枠を超え、候補者のデジタル活動を網羅的に可視化。過去の議会発言、SNSでの発信頻度、主要な支援団体、そしてAIによる活動スタイル分析をワンストップで確認できます。',
+        sources: '情報のバイアスを極限まで排除するための、上級者向けモード。メディアによる要約を一切通さず、官報や政党が発行した原文、国会の生中継アーカイブにのみ焦点。AIは翻訳と用語解説の補助のみを行います。',
+        district: 'GPSと最新の国土地理院データを組み合わせ、あなたが今立っている場所がどの選挙区に属するかを瞬時に判定。区割りの変更や、複雑な「飛び地」にも完全対応します。'
+      }
+
+      try {
+        const summaryResults: Record<string, string> = {}
+        for (const [key, text] of Object.entries(longTexts)) {
+          const response = await fetch('/api/summarize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, maxLength: 60 })
+          })
+          const data = await response.json()
+          if (data.success) {
+            summaryResults[key] = data.summary
+          } else {
+            summaryResults[key] = text.substring(0, 60) + '...'
+          }
+        }
+        setSummaries(summaryResults)
+      } catch (error) {
+        console.error('[v0] Summary generation error:', error)
+      }
+    }
+
+    generateSummaries()
+  }, [])
+
   const handleSyncData = async () => {
-    setSyncStatus('loading');
+    setSyncStatus('loading')
     try {
-      const response = await fetch('/api/sync');
-      const data = await response.json();
+      const response = await fetch('/api/kokkai/search?maximumRecords=50')
+      const data = await response.json()
       if (data.success) {
-        setSyncStatus('success');
-        setTimeout(() => setSyncStatus('idle'), 3000);
+        setSyncStatus('success')
+        setTimeout(() => setSyncStatus('idle'), 3000)
       } else {
-        setSyncStatus('error');
+        setSyncStatus('error')
       }
     } catch (error) {
-      console.error('[v0] Sync error:', error);
-      setSyncStatus('error');
+      console.error('[v0] Sync error:', error)
+      setSyncStatus('error')
     }
-  };
+  }
 
   const features = [
     {
@@ -157,22 +193,22 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">1 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">AIスタンス診断</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    「はい」「いいえ」では測れない、あなたの本当の価値観を発見します。日々のニュースへの感想や、理想の社会像を自由に語るだけで、AIが深層にある政治的価値観を抽出。相性の良い政党や候補者を提案します。
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.diagnosis || '価値観を分析してあなたに最適な政党を提案します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">自然言語処理による深層分析</span>
+                    <span className="text-lg text-slate-700">自然言語分析</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">パーソナライズされた政策リコメンド</span>
+                    <span className="text-lg text-slate-700">パーソナライズ提案</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">匿名性の高いプライベート診断</span>
+                    <span className="text-lg text-slate-700">プライベート診断</span>
                   </li>
                 </ul>
               </div>
@@ -186,17 +222,25 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">2 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">政策比較ダッシュボード</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    複雑な公約を、わかりやすくデータ化。経済、教育、安保、環境、個人の自由という5つの軸で各党を数値化し、レーダーチャートで比較。主観を排除した「データドリブン」な選挙判断を実現します。
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.policies || '5つの軸で各党の政策を比較できます。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">5軸レーダーチャート比較</span>
+                    <span className="text-lg text-slate-700">5軸レーダーチャート</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">政策ランキング</span>
+                  </li>
+                  <li className="flex items-start gap-4">
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">時系列追跡</span>
+                  </li>
+                </ul>
+              </div>
                     <span className="text-lg text-slate-700">政策分野別マッチングランキング</span>
                   </li>
                   <li className="flex items-start gap-4">
@@ -242,28 +286,22 @@ export default function Home() {
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">4 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">一次情報モード</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    メディアの解釈を通さない、本物の情報源にアクセス。官報、政党が発行した公式マニフェスト、国会の生中継アーカイブをダイレクトに提供。解釈はあなた自身で。最強の情報リテラシーを実現します。
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.sources || '官報や国会生中継など一次情報をダイレクトに提供します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">国会発言データベース連携</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">官報DB連携</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">AIによる政策要約</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">生中継アーカイブ</span>
                   </li>
                   <li className="flex items-start gap-4">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-1">
-                      <span className="text-indigo-600 font-bold text-sm">✓</span>
-                    </div>
-                    <span className="text-slate-700 font-medium">SNS公式アカウント集約</span>
+                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
+                    <span className="text-lg text-slate-700">用語解説</span>
                   </li>
                 </ul>
               </div>
@@ -276,23 +314,26 @@ export default function Home() {
               <div className="space-y-8 order-2 lg:order-1">
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">5 / 5</p>
-                  <h3 className="text-4xl font-black leading-tight">選挙区自動判定システム</h3>
-                  <p className="text-xl text-slate-600 leading-relaxed">
-                    GPSで現在地を取得し、瞬時に選挙区を判定。複雑な区割り変更や飛び地にも完全対応。判定後は、その選挙区の候補者一覧に直結。投票所までのルート検索も可能です。
+                  <h3 className="text-4xl font-black leading-tight">選挙区自動判定</h3>
+                  <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
+                    {summaries.district || '位置情報から選挙区を自動判定して候補者情報を表示します。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">リアルタイムGPS測位</span>
+                    <span className="text-lg text-slate-700">GPS測位</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">新旧区割りの自動照合</span>
+                    <span className="text-lg text-slate-700">区割り照合</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">期日前投票所への最短ルート検索</span>
+                    <span className="text-lg text-slate-700">ルート検索</span>
+                  </li>
+                </ul>
+              </div>
                   </li>
                 </ul>
               </div>
