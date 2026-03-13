@@ -1,220 +1,185 @@
-'use client';
+'use client'
 
-import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { ChevronLeft, ChevronRight, RefreshCw, Loader, ExternalLink, Search } from 'lucide-react';
-import { PoliciesBackground } from '@/components/DynamicBackgrounds';
+import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { ChevronLeft, TrendingUp, Filter } from 'lucide-react'
+import { PoliciesBackground } from '@/components/DynamicBackgrounds'
 
-const POLICY_KEYWORDS: Record<string, { label: string; query: string }> = {
-  economy:     { label: '経済',        query: '経済 財政 税' },
-  education:   { label: '教育',        query: '教育 学校 子ども' },
-  security:    { label: '安全保障',    query: '防衛 安全保障 自衛隊' },
-  environment: { label: '環境',        query: '環境 気候変動 脱炭素' },
-  social:      { label: '社会保障',    query: '社会保障 年金 医療 介護' },
-};
+const PARTIES = ['自民党', '立憲民主党', '日本維新の会', '公明党', '日本共産党']
+const POLICY_AXES = [
+  { key: 'economy', label: '経済', icon: '💰', desc: 'スコアが高いほど市場経済を重視' },
+  { key: 'welfare', label: '福祉', icon: '🤝', desc: 'スコアが高いほど福祉充実を重視' },
+  { key: 'environment', label: '環境', icon: '🌱', desc: 'スコアが高いほど環境保護を重視' },
+  { key: 'diplomacy', label: '外交', icon: '🌍', desc: 'スコアが高いほど国際協調を重視' },
+  { key: 'governance', label: '統治', icon: '🏛️', desc: 'スコアが高いほど個人の自由を重視' },
+]
 
-interface Speech {
-  speechID: string;
-  speaker: string;
-  speakerGroup: string;
-  nameOfHouse: string;
-  nameOfMeeting: string;
-  date: string;
-  speech: string;
-  url: string;
-}
-
-interface PartyGroup {
-  party: string;
-  speeches: Speech[];
-  totalCount: number;
+interface PolicyScore {
+  party: string
+  scores: Record<string, number>
 }
 
 export default function PoliciesPage() {
-  const [selectedCategory, setSelectedCategory] = useState('economy');
-  const [loading, setLoading] = useState(false);
-  const [speeches, setSpeeches] = useState<Speech[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
-
-  const fetchPolicySpeeches = useCallback(async (category: string) => {
-    setLoading(true);
-    setError(null);
-    const keyword = POLICY_KEYWORDS[category]?.query || category;
-
-    try {
-      const params = new URLSearchParams({ any: keyword, maximumRecords: '20' });
-      const res = await fetch(`/api/kokkai/search?${params}`);
-      if (!res.ok) throw new Error('データ取得に失敗しました');
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'APIエラー');
-      setSpeeches(data.speeches ?? []);
-      setTotalCount(data.numberOfRecords ?? 0);
-      setLastUpdated(new Date().toLocaleString('ja-JP'));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '不明なエラー');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [selectedParties, setSelectedParties] = useState<string[]>(['自民党', '立憲民主党'])
+  const [policies, setPolicies] = useState<Record<string, number[]> | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchPolicySpeeches(selectedCategory);
-  }, [selectedCategory, fetchPolicySpeeches]);
-
-  // 政党ごとにグループ化
-  const partyGroups: PartyGroup[] = React.useMemo(() => {
-    const map = new Map<string, Speech[]>();
-    for (const s of speeches) {
-      const party = s.speakerGroup || '無所属・その他';
-      if (!map.has(party)) map.set(party, []);
-      map.get(party)!.push(s);
+    const fetchPolicies = async () => {
+      setLoading(true)
+      try {
+        const response = await fetch('/api/policies/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ parties: selectedParties }),
+        })
+        const data = await response.json()
+        if (data.success) {
+          setPolicies(data.comparison)
+        }
+      } catch (error) {
+        console.error('[v0] Failed to fetch policies:', error)
+      } finally {
+        setLoading(false)
+      }
     }
-    return Array.from(map.entries())
-      .map(([party, spList]) => ({ party, speeches: spList.slice(0, 3), totalCount: spList.length }))
-      .sort((a, b) => b.totalCount - a.totalCount);
-  }, [speeches]);
+
+    fetchPolicies()
+  }, [selectedParties])
+
+  const toggleParty = (party: string) => {
+    setSelectedParties(prev =>
+      prev.includes(party)
+        ? prev.filter(p => p !== party)
+        : [...prev, party]
+    )
+  }
+
+  const getScoreColor = (score: number, partyIdx: number) => {
+    const colors = [
+      'from-indigo-500 to-indigo-600',
+      'from-rose-500 to-rose-600',
+      'from-amber-500 to-amber-600',
+      'from-green-500 to-green-600',
+      'from-purple-500 to-purple-600',
+    ]
+    return colors[partyIdx % colors.length]
+  }
 
   return (
-    <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-cyan-50 text-slate-900 relative">
       <PoliciesBackground />
 
-      <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
+      {/* Header */}
+      <header className="border-b border-slate-200/40 backdrop-blur-xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold">
+          <Link href="/" className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-bold transition-colors">
             <ChevronLeft size={20} />
             戻る
           </Link>
-          <div className="font-black text-xl">政策比較</div>
+          <div className="font-black text-lg">政策比較</div>
           <div className="w-20"></div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-8 py-24">
+      {/* Main */}
+      <main className="max-w-6xl mx-auto px-8 py-12 relative z-10">
         <div className="space-y-12">
-          <div className="space-y-6">
-            <h1 className="text-6xl font-black tracking-tighter">政策を、<br />比較する。</h1>
-            <p className="text-slate-400 text-xl font-medium">国会での実際の発言から、各政党の政策スタンスを把握する。</p>
+          {/* Intro */}
+          <div className="space-y-4">
+            <h1 className="text-5xl font-black leading-tight">
+              政党の政策を<br />
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">わかりやすく比較</span>
+            </h1>
+            <p className="text-lg text-slate-600">
+              5つの重要なテーマで、各政党の立場を数値化しました。比較したい政党を選択してください。
+            </p>
           </div>
 
-          {/* データソース情報 */}
-          <div className="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-[40px] p-8 border border-indigo-100">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <h3 className="text-lg font-black text-slate-800 mb-1">国会会議録 リアルタイムデータ</h3>
-                <p className="text-sm text-slate-500">
-                  {lastUpdated ? `最終取得：${lastUpdated}` : '国会会議録検索システムAPIから取得'}
-                </p>
-              </div>
-              <button
-                onClick={() => fetchPolicySpeeches(selectedCategory)}
-                disabled={loading}
-                className="flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-2xl font-bold hover:scale-105 disabled:bg-slate-300 disabled:scale-100 transition-all whitespace-nowrap text-sm"
-              >
-                {loading ? <Loader className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-                再取得
-              </button>
+          {/* Party Selection */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-slate-600 font-bold text-sm uppercase">
+              <Filter size={16} />
+              政党を選択（複数選択可）
             </div>
-            {totalCount > 0 && (
-              <p className="mt-3 text-sm text-slate-600">
-                <span className="font-black text-indigo-600">{POLICY_KEYWORDS[selectedCategory]?.label}</span>
-                に関する発言：<span className="font-black">{totalCount.toLocaleString()}件</span>（直近1年・上位20件表示）
-              </p>
-            )}
-          </div>
-
-          {/* カテゴリ切替 */}
-          <div className="flex flex-wrap gap-3">
-            {Object.entries(POLICY_KEYWORDS).map(([key, { label }]) => (
-              <button
-                key={key}
-                onClick={() => setSelectedCategory(key)}
-                className={`px-6 py-3 rounded-full font-black text-sm uppercase tracking-widest transition-all ${
-                  selectedCategory === key
-                    ? 'bg-indigo-600 text-white shadow-2xl shadow-indigo-300'
-                    : 'bg-white/70 text-slate-600 hover:bg-white border border-slate-100'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* エラー表示 */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-[32px] p-6">
-              <p className="text-red-700 font-bold text-center">{error}</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {PARTIES.map(party => (
+                <button
+                  key={party}
+                  onClick={() => toggleParty(party)}
+                  className={`p-4 rounded-xl font-bold transition-all ${
+                    selectedParties.includes(party)
+                      ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg'
+                      : 'bg-white border-2 border-slate-200 text-slate-700 hover:border-blue-400'
+                  }`}
+                >
+                  {party}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
 
-          {/* ローディング */}
-          {loading && (
+          {/* Comparison Charts */}
+          {loading ? (
             <div className="text-center py-16">
-              <Loader className="w-10 h-10 text-indigo-600 animate-spin mx-auto mb-4" />
-              <p className="text-slate-500 font-bold">国会発言データを取得中...</p>
+              <p className="text-slate-500 font-medium">データを読み込み中...</p>
             </div>
-          )}
-
-          {/* 政党別グループ表示 */}
-          {!loading && !error && (
-            <>
-              {partyGroups.length === 0 ? (
-                <div className="text-center py-16">
-                  <p className="text-slate-500 font-bold">該当する発言が見つかりませんでした。</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {partyGroups.map((group) => (
-                    <div key={group.party} className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white">
-                      <div className="flex items-center justify-between mb-6">
-                        <div>
-                          <h3 className="text-xl font-black text-indigo-600">{group.party}</h3>
-                          <p className="text-sm text-slate-500 font-bold mt-1">
-                            {POLICY_KEYWORDS[selectedCategory]?.label}に関する発言：{group.totalCount}件
-                          </p>
-                        </div>
-                        <Link
-                          href={`/sources`}
-                          className="text-xs font-black text-indigo-600 hover:underline flex items-center gap-1"
-                        >
-                          全発言を見る <ChevronRight size={14} />
-                        </Link>
-                      </div>
-                      <div className="space-y-4">
-                        {group.speeches.map((speech) => (
-                          <a
-                            key={speech.speechID}
-                            href={speech.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block p-5 bg-slate-50 hover:bg-indigo-50 rounded-[24px] transition-colors group"
-                          >
-                            <div className="flex items-start justify-between gap-4">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-2 flex-wrap">
-                                  <span className="text-xs font-black text-slate-600 bg-white px-3 py-1 rounded-full border border-slate-200">{speech.nameOfMeeting}</span>
-                                  <span className="text-xs text-slate-400 font-bold">{speech.date}</span>
-                                </div>
-                                <p className="font-black text-slate-800 mb-2 text-sm">{speech.speaker}</p>
-                                <p className="text-slate-600 text-sm leading-relaxed line-clamp-2">
-                                  {speech.speech?.substring(0, 150)}
-                                  {speech.speech?.length > 150 ? '…' : ''}
-                                </p>
-                              </div>
-                              <ExternalLink className="w-4 h-4 text-slate-300 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-1" />
-                            </div>
-                          </a>
-                        ))}
+          ) : policies ? (
+            <div className="space-y-8">
+              {POLICY_AXES.map((axis, idx) => {
+                const scores = policies[axis.key as keyof typeof policies] || []
+                
+                return (
+                  <div key={axis.key} className="bg-white/80 backdrop-blur border-2 border-slate-200 rounded-2xl p-8 space-y-6">
+                    {/* Axis Header */}
+                    <div className="flex items-center gap-3">
+                      <span className="text-3xl">{axis.icon}</span>
+                      <div>
+                        <h3 className="text-2xl font-black text-slate-900">{axis.label}</h3>
+                        <p className="text-sm text-slate-600">{axis.desc}</p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
+
+                    {/* Bars */}
+                    <div className="space-y-4">
+                      {selectedParties.map((party, partyIdx) => {
+                        const score = scores[partyIdx] ?? 0
+                        const normalizedScore = Math.max(0, Math.min(100, (score + 1) * 50))
+                        
+                        return (
+                          <div key={party} className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-slate-700">{party}</span>
+                              <span className="text-sm font-black text-blue-600">{(score * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full bg-gradient-to-r ${getScoreColor(score, partyIdx)}`}
+                                style={{ width: `${Math.max(5, normalizedScore)}%` }}
+                              />
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ) : null}
+
+          {/* CTA */}
+          <div className="text-center py-8">
+            <Link
+              href="/diagnosis"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-bold hover:shadow-lg transition-all"
+            >
+              <TrendingUp size={20} />
+              自分の相性を診断する
+            </Link>
+          </div>
         </div>
       </main>
     </div>
-  );
+  )
 }

@@ -2,22 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Loader } from 'lucide-react';
+import { ChevronLeft, Loader, Send, CheckCircle, Heart, Zap } from 'lucide-react';
 import { DiagnosisBackground } from '@/components/DynamicBackgrounds';
-
-const AXIS_LABELS: Record<string, { label: string; low: string; high: string }> = {
-  economy:     { label: '経済政策',    low: '大きな政府',    high: '市場重視' },
-  education:   { label: '教育政策',    low: '公教育重視',    high: '民間競争' },
-  security:    { label: '安全保障',    low: '対話・平和',    high: '防衛強化' },
-  environment: { label: '環境政策',    low: '経済優先',      high: '環境最優先' },
-  freedom:     { label: '個人の自由',  low: '集団・秩序',    high: '個人優先' },
-};
 
 interface ScoredParty {
   name: string;
   matchRate: number;
   explanation: string;
-  scores: Record<string, number>;
+  color: string;
 }
 
 interface DiagnosisResult {
@@ -25,184 +17,219 @@ interface DiagnosisResult {
   scoredParties: ScoredParty[];
 }
 
+const STEP_DESCRIPTIONS = {
+  input: 'あなたの政治的な考え方を、ラフにでいいので説明してください',
+  analyzing: '分析中...',
+  result: 'あなたと相性の良い政党が見つかりました',
+};
+
 export default function DiagnosisPage() {
+  const [step, setStep] = useState<'input' | 'analyzing' | 'result'>('input');
   const [userInput, setUserInput] = useState('');
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [diagnosisResult, setDiagnosisResult] = useState<DiagnosisResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleDiagnosis = async () => {
     if (!userInput.trim()) return;
-    setIsAnalyzing(true);
+    setStep('analyzing');
     setErrorMsg(null);
 
     try {
-      const response = await fetch('/api/diagnosis', {
+      const response = await fetch('/api/diagnosis/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userInput }),
+        body: JSON.stringify({ text: userInput }),
       });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'AI分析に失敗しました');
+        throw new Error(data.error || '分析に失敗しました');
       }
 
-      setDiagnosisResult({
-        userScores: data.userScores,
-        scoredParties: data.scoredParties,
-      });
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '不明なエラーが発生しました');
-    } finally {
-      setIsAnalyzing(false);
+      setDiagnosisResult(data);
+      setStep('result');
+    } catch (error) {
+      console.error('[v0] Diagnosis error:', error);
+      setErrorMsg(error instanceof Error ? error.message : '予期しないエラーが発生しました');
+      setStep('input');
     }
   };
 
+  const handleReset = () => {
+    setStep('input');
+    setUserInput('');
+    setDiagnosisResult(null);
+    setErrorMsg(null);
+  };
+
   return (
-    <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50 via-white to-purple-50 text-slate-900 selection:bg-indigo-100 relative">
       <DiagnosisBackground />
 
-      <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
-        <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold">
+      {/* Header */}
+      <header className="border-b border-slate-200/40 backdrop-blur-xl sticky top-0 z-40 bg-white/70">
+        <div className="max-w-2xl mx-auto px-8 py-6 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold transition-colors">
             <ChevronLeft size={20} />
             戻る
           </Link>
-          <div className="font-black text-xl">スタンス診断</div>
+          <div className="font-black text-lg">政治スタンス診断</div>
           <div className="w-20"></div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-8 py-24">
-        <div className="space-y-12">
-          <div className="space-y-6">
-            <h1 className="text-6xl font-black tracking-tighter">スタンスを、<br />診断する。</h1>
-            <p className="text-slate-400 text-xl font-medium">あなたの政治的価値観をAIが分析。最も近い政党がわかります。</p>
-          </div>
-
-          {!diagnosisResult ? (
-            <div className="space-y-8">
-              <div className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-12 shadow-lg border border-white">
-                <label className="block text-sm font-black text-slate-400 uppercase tracking-widest mb-4">あなたの価値観・意見</label>
-                <textarea
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder="政治的関心や価値観について自由に書いてください。&#10;例：『教育と環境問題を重視しています。消費税は下げるべきで、防衛費より社会保障に使うべきだと思います。個人の自由は最大限尊重されるべきです。』"
-                  className="w-full h-48 p-6 bg-slate-50 border-2 border-slate-200 rounded-[24px] font-medium text-slate-700 focus:outline-none focus:border-indigo-500 focus:bg-white transition-all resize-none leading-relaxed"
-                />
-                {errorMsg && (
-                  <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-2xl">
-                    <p className="text-red-700 font-bold text-sm">{errorMsg}</p>
-                  </div>
-                )}
-                <button
-                  onClick={handleDiagnosis}
-                  disabled={isAnalyzing || !userInput.trim()}
-                  className="mt-8 w-full py-6 bg-indigo-600 text-white rounded-[32px] font-black text-xl hover:scale-105 hover:shadow-lg disabled:bg-slate-300 disabled:scale-100 transition-all flex items-center justify-center gap-3"
-                >
-                  {isAnalyzing ? (
-                    <>
-                      <Loader className="w-6 h-6 animate-spin" />
-                      AIが分析中...
-                    </>
-                  ) : (
-                    '診断を開始'
-                  )}
-                </button>
+      {/* Main Content */}
+      <main className="max-w-2xl mx-auto px-8 py-12 relative z-10">
+        {step === 'input' && (
+          <div className="space-y-8 animate-in fade-in">
+            {/* Progress Indicator */}
+            <div className="flex gap-3">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-sm">
+                1
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(AXIS_LABELS).map(([key, { label, low, high }]) => (
-                  <div key={key} className="bg-white/60 backdrop-blur-3xl rounded-[32px] p-6 border border-white shadow">
-                    <p className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-3">{label}</p>
-                    <div className="flex items-center justify-between text-xs text-slate-500 font-bold">
-                      <span>{low}</span>
-                      <span className="text-slate-300">←  1 〜 10  →</span>
-                      <span>{high}</span>
-                    </div>
-                  </div>
-                ))}
+              <div className="h-8 flex items-center text-slate-400">→</div>
+              <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">
+                2
+              </div>
+              <div className="h-8 flex items-center text-slate-400">→</div>
+              <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">
+                3
               </div>
             </div>
-          ) : (
-            <div className="animate-in slide-in-from-bottom-12 duration-700 space-y-8">
+
+            {/* Title & Description */}
+            <div className="space-y-4">
+              <h1 className="text-5xl font-black leading-tight">
+                あなたの価値観を<br />
+                <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">聞かせてください</span>
+              </h1>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                {STEP_DESCRIPTIONS.input}
+              </p>
+            </div>
+
+            {/* Tips */}
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 space-y-3">
+              <p className="font-bold text-blue-900 flex items-center gap-2">
+                <Zap size={20} /> ヒント
+              </p>
+              <ul className="text-sm text-blue-800 space-y-2 list-disc list-inside">
+                <li>「税金は低い方がいい」「環境問題に力を入れるべき」など、ラフな意見でOK</li>
+                <li>複数の意見を入力してもいいです</li>
+                <li>30〜200文字あれば十分です</li>
+              </ul>
+            </div>
+
+            {/* Input Area */}
+            <div className="space-y-4">
+              <textarea
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder="例：税金は低い方がいいと思います。環境問題にも力を入れるべき。特に子育て支援が重要だと考えています。"
+                className="w-full h-32 p-4 border-2 border-slate-300 rounded-2xl focus:border-indigo-600 focus:outline-none font-medium text-base resize-none transition-colors"
+              />
+              {errorMsg && (
+                <p className="text-red-600 font-semibold text-sm">{errorMsg}</p>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <button
+              onClick={handleDiagnosis}
+              disabled={!userInput.trim()}
+              className="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-bold text-lg hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <Send size={20} />
+              診断を始める
+            </button>
+          </div>
+        )}
+
+        {step === 'analyzing' && (
+          <div className="flex flex-col items-center justify-center py-24 space-y-4 animate-in fade-in">
+            <Loader className="w-12 h-12 text-indigo-600 animate-spin" />
+            <p className="text-lg text-slate-600 font-medium">{STEP_DESCRIPTIONS.analyzing}</p>
+            <p className="text-sm text-slate-500">AIがあなたの意見を分析しています...</p>
+          </div>
+        )}
+
+        {step === 'result' && diagnosisResult && (
+          <div className="space-y-8 animate-in fade-in">
+            {/* Progress */}
+            <div className="flex gap-3">
+              <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+                <CheckCircle size={20} />
+              </div>
+              <div className="h-8 flex items-center text-slate-400">→</div>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-sm">
+                2
+              </div>
+              <div className="h-8 flex items-center text-slate-400">→</div>
+              <div className="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm">
+                3
+              </div>
+            </div>
+
+            {/* Result Title */}
+            <div className="space-y-4">
+              <h2 className="text-4xl font-black leading-tight">
+                相性の良い政党が<br />
+                見つかりました
+              </h2>
+              <p className="text-lg text-slate-600">
+                あなたの政治的価値観とマッチング度が高い順に表示されています
+              </p>
+            </div>
+
+            {/* Party Matches */}
+            <div className="space-y-4">
+              {diagnosisResult.scoredParties.map((party, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white border-2 border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all space-y-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-black text-slate-900">{party.name}</h3>
+                      <p className="text-sm text-slate-600 mt-2">{party.explanation}</p>
+                    </div>
+                    <div className="flex-shrink-0 text-center">
+                      <div className={`text-4xl font-black bg-gradient-to-r ${party.color} bg-clip-text text-transparent`}>
+                        {party.matchRate}%
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">相性度</p>
+                    </div>
+                  </div>
+
+                  {/* Match Bar */}
+                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${party.color}`}
+                      style={{ width: `${party.matchRate}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="flex gap-4">
               <button
-                onClick={() => { setDiagnosisResult(null); setErrorMsg(null); }}
-                className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-bold transition-colors"
+                onClick={handleReset}
+                className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-xl font-bold transition-colors"
               >
-                <ChevronLeft size={20} />
                 もう一度診断する
               </button>
-
-              {/* あなたのスコア */}
-              <div className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-10 shadow-lg border border-white">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">あなたの政治スタンス</h3>
-                <div className="space-y-5">
-                  {Object.entries(diagnosisResult.userScores).map(([key, score]) => {
-                    const axis = AXIS_LABELS[key];
-                    if (!axis) return null;
-                    return (
-                      <div key={key}>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm font-black text-slate-700">{axis.label}</span>
-                          <span className="text-sm font-black text-indigo-600">{score}/10</span>
-                        </div>
-                        <div className="w-full bg-slate-100 rounded-full h-2.5">
-                          <div
-                            className="bg-indigo-600 h-2.5 rounded-full transition-all duration-700"
-                            style={{ width: `${(score / 10) * 100}%` }}
-                          />
-                        </div>
-                        <div className="flex justify-between mt-1">
-                          <span className="text-xs text-slate-400">{axis.low}</span>
-                          <span className="text-xs text-slate-400">{axis.high}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 政党マッチング */}
-              <div className="space-y-4">
-                <h3 className="text-2xl font-black text-slate-800">政党との相性</h3>
-                {diagnosisResult.scoredParties.map((party, idx) => (
-                  <div
-                    key={party.name}
-                    className={`bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border transition-all hover:shadow-2xl ${idx === 0 ? 'border-indigo-200 ring-2 ring-indigo-100' : 'border-white'}`}
-                  >
-                    {idx === 0 && (
-                      <div className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-3">最も近い政党</div>
-                    )}
-                    <div className="flex items-center justify-between gap-8 mb-5">
-                      <div className="flex-1">
-                        <h3 className="text-2xl font-black text-slate-800 mb-3">{party.name}</h3>
-                        <div className="w-full bg-slate-200 rounded-full h-3">
-                          <div
-                            className={`h-3 rounded-full transition-all duration-700 ${idx === 0 ? 'bg-indigo-600' : 'bg-slate-400'}`}
-                            style={{ width: `${party.matchRate}%` }}
-                          />
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <div className="text-xs font-black text-slate-400 uppercase tracking-widest">相性度</div>
-                        <div className={`text-4xl font-black ${idx === 0 ? 'text-indigo-600' : 'text-slate-600'}`}>
-                          {party.matchRate}%
-                        </div>
-                      </div>
-                    </div>
-                    <div className="border-t border-slate-100 pt-5">
-                      <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">分析</p>
-                      <p className="text-slate-700 leading-relaxed text-sm">{party.explanation}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Link
+                href="/candidates"
+                className="flex-1 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-bold hover:shadow-lg transition-all text-center"
+              >
+                候補者を見る
+              </Link>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </main>
     </div>
   );
