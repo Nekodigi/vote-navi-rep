@@ -4,10 +4,71 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { syncRecentSpeeches } from '@/lib/api/sync-to-firestore'
+import { db } from '@/lib/firebase/config'
+import { collection, writeBatch, getDocs, doc, serverTimestamp } from 'firebase/firestore'
+import { searchKokkaiAPI } from '@/lib/api/kokkai'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60 // 最大60秒
+
+async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }> {
+  try {
+    // 過去30日の発言を取得
+    const endDate = new Date()
+    const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000)
+
+    const speeches = await searchKokkaiAPI({
+      from: startDate.toISOString().split('T')[0],
+      until: endDate.toISOString().split('T')[0],
+      recordPacking: 'json'
+    })
+
+    if (!speeches || speeches.length === 0) {
+      console.log('[Cron] No speeches found in past 30 days')
+      return { added: 0, skipped: 0 }
+    }
+
+    // 既存の speech_id を取得
+    const existingDocs = await getDocs(collection(db, 'parliamentary_records'))
+    const existingIds = new Set(existingDocs.docs.map(doc => doc.get('speech_id')))
+
+    // バッチ書き込み
+    const batch = writeBatch(db)
+    let added = 0
+    let skipped = 0
+
+    for (const speech of speeches) {
+      if (!existingIds.has(speech.speechID)) {
+        const docRef = doc(collection(db, 'parliamentary_records'), speech.speechID)
+        const sanitize = (v: unknown) => (v === undefined ? null : v)
+
+        batch.set(docRef, {
+          speech_id: sanitize(speech.speechID),
+          speaker: sanitize(speech.speaker),
+          speaker_group: sanitize(speech.speakerGroup),
+          name_of_house: sanitize(speech.nameOfHouse),
+          date: sanitize(speech.date),
+          speech_content: sanitize(speech.speech),
+          url: sanitize(speech.url),
+          synced_at: serverTimestamp(),
+        })
+        added++
+      } else {
+        skipped++
+      }
+    }
+
+    if (added > 0) {
+      await batch.commit()
+    }
+
+    console.log(`[Cron] Added ${added} speeches, skipped ${skipped}`)
+    return { added, skipped }
+  } catch (error) {
+    console.error('[Cron] Error syncing speeches:', error)
+    throw error
+  }
+}
 
 export async function GET(request: NextRequest) {
   // Vercel Cron の認証チェック
