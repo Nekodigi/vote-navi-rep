@@ -241,14 +241,6 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-                    <span className="text-lg text-slate-700">政策分野別マッチングランキング</span>
-                  </li>
-                  <li className="flex items-start gap-4">
-                    <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">時系列での公約変化追跡</span>
-                  </li>
-                </ul>
-              </div>
               <div>
                 <img src="/feature-policies-showcase.jpg" alt="Policy comparison dashboard" className="w-full rounded-3xl shadow-2xl" />
               </div>
@@ -301,7 +293,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">用語解説</span>
+                    <span className="text-lg text-slate-700">用語��説</span>
                   </li>
                 </ul>
               </div>
