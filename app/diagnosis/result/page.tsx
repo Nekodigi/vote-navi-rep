@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, RotateCcw } from 'lucide-react';
+import { ChevronLeft, RotateCcw, Share2, Download } from 'lucide-react';
 import { DiagnosisBackground } from '@/components/DynamicBackgrounds';
 import { PolicyComparisonVisualization, RadarChartVisualization } from '@/components/FeatureVisualizations';
 
