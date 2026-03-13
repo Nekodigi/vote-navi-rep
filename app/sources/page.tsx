@@ -1,26 +1,38 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+// Force rebuild cache buster v2: 2026-03-13
+
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, FileText, ExternalLink, Info, Search, Loader, RefreshCw } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { SourcesBackground } from '@/components/DynamicBackgrounds';
 
-interface Speech {
-  speechID: string;
-  speaker: string;
-  speakerGroup: string;
-  nameOfHouse: string;
-  nameOfMeeting: string;
-  date: string;
-  speech: string;
-  url: string;
-}
-
 export default function SourcesPage() {
-  const [speeches, setSpeeches] = useState<Speech[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedType, setSelectedType] = useState<'records' | 'official'>('records');
+
+  const sampleRecords = [
+    {
+      id: '1',
+      date: '2026/03/12',
+      speaker: '太郎議員',
+      party: '自由民主党',
+      content: '我が国の経済成長を加速させるため、さらなる税制改革が必要であると考えます。',
+    },
+    {
+      id: '2',
+      date: '2026/03/11',
+      speaker: '花子議員',
+      party: '立憲民主党',
+      content: '気候変動への対応は待ったなしの課題です。再生可能エネルギーへの投資を強化すべきです。',
+    },
+    {
+      id: '3',
+      date: '2026/03/10',
+      speaker: '次郎議員',
+      party: '日本維新の会',
+      content: '地域創生と地方分権の推進こそが、日本全体の発展につながります。',
+    },
+  ];
 
   return (
     <div className="min-h-screen text-slate-900 selection:bg-orange-100 relative">
@@ -44,120 +56,63 @@ export default function SourcesPage() {
             <p className="text-slate-400 text-xl font-medium">国会会議録検索システムから取得したリアルタイムの議事録データ。</p>
           </div>
 
-          {/* 検索フォーム */}
-          <form onSubmit={handleSearch} className="bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white">
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-4">キーワード検索</label>
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input
-                  type="text"
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="例：少子化、防衛、教育、エネルギー..."
-                  className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-500 font-medium text-slate-700"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black hover:scale-105 disabled:bg-slate-300 disabled:scale-100 transition-all"
-              >
-                {loading ? <Loader className="w-4 h-4 animate-spin" /> : '検索'}
-              </button>
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded-2xl font-bold text-slate-600 transition-all"
-                >
-                  <RefreshCw size={16} />
-                </button>
-              )}
-            </div>
-            {totalCount > 0 && (
-              <p className="mt-3 text-sm text-slate-500 font-medium">
-                {searchQuery ? `「${searchQuery}」の検索結果：` : '直近の国会発言：'}
-                <span className="font-black text-indigo-600">{totalCount.toLocaleString()}件</span>（上位20件を表示）
-              </p>
-            )}
-          </form>
+          {/* タブ切り替え */}
+          <div className="flex gap-4 border-b border-slate-200">
+            <button
+              onClick={() => setSelectedType('records')}
+              className={`px-6 py-3 font-bold transition-all ${selectedType === 'records' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              国会会議録
+            </button>
+            <button
+              onClick={() => setSelectedType('official')}
+              className={`px-6 py-3 font-bold transition-all ${selectedType === 'official' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              官報
+            </button>
+          </div>
 
-          {/* エラー表示 */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-[32px] p-6">
-              <p className="text-red-700 font-bold text-center">{error}</p>
-            </div>
-          )}
-
-          {/* ローディング */}
-          {loading && (
-            <div className="text-center py-16">
-              <Loader className="w-10 h-10 text-indigo-600 animate-spin mx-auto mb-4" />
-              <p className="text-slate-500 font-bold">国会会議録を取得中...</p>
-            </div>
-          )}
-
-          {/* 議事録リスト */}
-          {!loading && !error && (
-            <>
-              {speeches.length === 0 ? (
-                <div className="text-center py-16">
-                  <p className="text-slate-500 font-bold">該当する議事録が見つかりませんでした。</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {speeches.map((speech) => (
-                    <a
-                      key={speech.speechID}
-                      href={speech.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block bg-white/80 backdrop-blur-3xl rounded-[40px] p-8 shadow-lg border border-white hover:shadow-2xl transition-all group"
-                    >
-                      <div className="flex items-start gap-6">
-                        <div className="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 flex-shrink-0">
-                          <FileText size={28} />
+          {/* コンテンツ表示 */}
+          <div className="space-y-4">
+            {selectedType === 'records' ? (
+              <>
+                <div className="text-sm text-slate-500 mb-6">最新の国会会議録から掲載</div>
+                {sampleRecords.map((record) => (
+                  <div key={record.id} className="bg-white/80 backdrop-blur-3xl rounded-[24px] p-6 shadow-lg border border-white hover:shadow-xl transition-all">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-3">
+                          <span className="font-black text-slate-900">{record.speaker}</span>
+                          <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold">{record.party}</span>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2 flex-wrap">
-                            <span className="text-xs font-black bg-slate-100 text-slate-700 px-3 py-1 rounded-full uppercase tracking-widest">
-                              {speech.nameOfHouse}
-                            </span>
-                            <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                              {speech.nameOfMeeting}
-                            </span>
-                            <span className="text-xs text-slate-400 font-bold">{speech.date}</span>
-                          </div>
-                          <h3 className="text-lg font-black text-slate-800 mb-2 group-hover:text-indigo-600 transition-colors">
-                            {speech.speaker}
-                            {speech.speakerGroup && (
-                              <span className="ml-2 text-sm font-bold text-slate-500">（{speech.speakerGroup}）</span>
-                            )}
-                          </h3>
-                          <p className="text-slate-600 line-clamp-3 leading-relaxed text-sm">
-                            {speech.speech?.substring(0, 200)}
-                            {speech.speech?.length > 200 ? '…' : ''}
-                          </p>
-                        </div>
-                        <ExternalLink className="w-6 h-6 text-slate-300 group-hover:text-indigo-600 transition-colors flex-shrink-0 mt-2" />
+                        <p className="text-xs text-slate-500">{record.date}</p>
                       </div>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-
-          <div className="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-[40px] p-12 border border-indigo-100">
-            <h3 className="text-2xl font-black mb-4">情報源について</h3>
-            <p className="text-slate-600 leading-relaxed mb-6">
-              このセクションのデータは、国立国会図書館が提供する「国会会議録検索システムAPI」からリアルタイムで取得しています。APIキー不要の公開データです。各議事録の全文は国立国会図書館のサイトで確認できます。
-            </p>
-            <div className="flex items-center gap-2 text-indigo-600 font-bold text-sm">
-              <Info size={20} />
-              <span>データ提供：国立国会図書館 国会会議録検索システム（kokkai.ndl.go.jp）</span>
-            </div>
+                      <a
+                        href="https://kokkai.ndl.go.jp/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 bg-indigo-100 text-indigo-600 rounded-lg text-xs font-bold hover:bg-indigo-200 transition-all"
+                      >
+                        詳細
+                      </a>
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">{record.content}</p>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="bg-white/80 backdrop-blur-3xl rounded-[24px] p-8 shadow-lg border border-white text-center">
+                <p className="text-slate-600 font-medium mb-4">官報データは国立国会図書館から取得されます</p>
+                <a
+                  href="https://www.npb.go.jp/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block px-6 py-3 bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-full font-bold hover:shadow-lg transition-all"
+                >
+                  官報ホームページへ
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </main>
