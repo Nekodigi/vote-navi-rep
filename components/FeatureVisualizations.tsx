@@ -187,7 +187,7 @@ export const DistrictVisualization = () => (
   </div>
 )
 
-// 5軸レーダーチャート表示コンポーネント
+// 5軸レーダーチャート表示コンポーネント - 政治的スタンスを視覚化
 export const RadarChartVisualization = ({ vector, label }: { vector?: Record<string, number>, label?: string }) => {
   const userVector = vector || { economy: 0, government: 0, society: 0, national: 0, reform: 0 };
   const axes = ['economy', 'government', 'society', 'national', 'reform'];
