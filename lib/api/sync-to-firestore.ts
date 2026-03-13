@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase/config'
-import { collection, writeBatch, getDocs, query, where, orderBy, limit } from 'firebase/firestore'
+import { collection, writeBatch, getDocs, doc } from 'firebase/firestore'
 import { searchKokkaiAPI } from './kokkai'
 import type { KokkaiSpeech } from './kokkai'
 
@@ -107,9 +107,7 @@ async function upsertSpeeches(
       const isNew = !existingIds.has(docId)
 
       if (isNew) {
-        const docRef = collection(db, 'parliamentary_records').doc
-          ? (collection(db, 'parliamentary_records') as any).doc(docId)
-          : { path: `parliamentary_records/${docId}` }
+        const docRef = doc(collection(db, 'parliamentary_records'), docId)
 
         // undefined を null に変換
         const sanitize = (v: unknown) => (v === undefined ? null : v)
