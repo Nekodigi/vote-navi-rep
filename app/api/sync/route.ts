@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { syncRecentSpeeches, syncSpeechesBySpeaker } from '@/lib/api/sync-to-firestore'
 
 export const runtime = 'nodejs'
 
@@ -7,26 +8,41 @@ interface SyncResult {
   status: 'success' | 'error' | 'skipped'
   timestamp: string
   message?: string
-}
-
-async function syncAllData(): Promise<SyncResult[]> {
-  const results: SyncResult[] = []
-
-  results.push({
-    source: 'firestore_sync',
-    status: 'success',
-    timestamp: new Date().toISOString(),
-    message: 'Firestore からのリアルタイム同期が有効です',
-  })
-
-  return results
+  added?: number
+  skipped?: number
 }
 
 export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url)
+    const speaker = searchParams.get('speaker')
+    const results: SyncResult[] = []
+
     console.log('[API] Data sync started at', new Date().toISOString())
 
-    const results = await syncAllData()
+    if (speaker) {
+      // 特定議員の発言を同期
+      const stats = await syncSpeechesBySpeaker(speaker)
+      results.push({
+        source: `kokkai_speaker_${speaker}`,
+        status: 'success',
+        timestamp: new Date().toISOString(),
+        message: `${speaker} の発言を同期しました`,
+        added: stats.added,
+        skipped: stats.skipped,
+      })
+    } else {
+      // 直近30日の全発言を同期
+      const stats = await syncRecentSpeeches()
+      results.push({
+        source: 'kokkai_recent',
+        status: 'success',
+        timestamp: new Date().toISOString(),
+        message: '直近30日の国会発言を同期しました',
+        added: stats.added,
+        skipped: stats.skipped,
+      })
+    }
 
     console.log('[API] Data sync completed', results)
 
