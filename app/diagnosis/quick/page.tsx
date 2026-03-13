@@ -74,7 +74,7 @@ export default function QuickDiagnosisPage() {
   const handleSubmitDiagnosis = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/diagnosis/analyze', {
+      const response = await fetch('/api/diagnosis/quick', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -86,7 +86,9 @@ export default function QuickDiagnosisPage() {
       });
 
       if (response.ok) {
-        setStep('result');
+        const data = await response.json();
+        sessionStorage.setItem('diagnosisResult', JSON.stringify(data));
+        window.location.href = '/diagnosis/result';
       }
     } catch (error) {
       console.error('[v0] Diagnosis error:', error);
