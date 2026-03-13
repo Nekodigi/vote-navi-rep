@@ -1,67 +1,73 @@
-import { collection, getDocs } from 'firebase/firestore'
+import { collection, getDocs, doc, getDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase/config'
 import { NextResponse } from 'next/server'
 
+export const runtime = 'nodejs'
+
+async function getCollectionCount(name: string): Promise<number> {
+  try {
+    const snapshot = await getDocs(collection(db, name))
+    return snapshot.size
+  } catch {
+    return 0
+  }
+}
+
+async function getSyncMetadata(source: string) {
+  try {
+    const ref = doc(db, 'sync_metadata', source)
+    const snap = await getDoc(ref)
+    return snap.exists() ? snap.data() : null
+  } catch {
+    return null
+  }
+}
+
 export async function GET() {
   try {
-    const tableStats = []
+    // 各コレクションの件数を並列取得
+    const [candidateCount, partyCount, recordCount] = await Promise.all([
+      getCollectionCount('candidates'),
+      getCollectionCount('parties'),
+      getCollectionCount('parliamentary_records'),
+    ])
 
-    // Fetch candidates count
-    try {
-      const snapshot = await getDocs(collection(db, 'candidates'))
-      tableStats.push({
-        source: 'candidates',
-        status: 'success',
-        recordCount: snapshot.size,
-        message: `${snapshot.size}名の候補者情報を保有`,
-      })
-    } catch (e) {
-      console.warn('[API] Error fetching candidates:', e)
-      tableStats.push({
-        source: 'candidates',
-        status: 'pending',
-        recordCount: 0,
-        message: 'コレクション未初期化',
-      })
-    }
+    // 国会会議録APIの同期メタデータを取得
+    const kokkaiMeta = await getSyncMetadata('kokkai_recent')
+    const kokkaiLastSync = kokkaiMeta?.last_synced_at?.toDate?.()?.toISOString() ?? null
+    const kokkaiStatus = kokkaiMeta?.status ?? (recordCount > 0 ? 'success' : 'idle')
 
-    // Fetch parties count
-    try {
-      const snapshot = await getDocs(collection(db, 'parties'))
-      tableStats.push({
-        source: 'parties',
-        status: 'success',
-        recordCount: snapshot.size,
-        message: `${snapshot.size}政党の情報を保有`,
-      })
-    } catch (e) {
-      console.warn('[API] Error fetching parties:', e)
-      tableStats.push({
-        source: 'parties',
-        status: 'pending',
-        recordCount: 0,
-        message: 'コレクション未初期化',
-      })
-    }
-
-    // Fetch parliamentary records count
-    try {
-      const snapshot = await getDocs(collection(db, 'parliamentary_records'))
-      tableStats.push({
-        source: 'parliamentary_records',
-        status: 'success',
-        recordCount: snapshot.size,
-        message: `${snapshot.size}件の国会発言記録`,
-      })
-    } catch (e) {
-      console.warn('[API] Error fetching parliamentary records:', e)
-      tableStats.push({
-        source: 'parliamentary_records',
-        status: 'pending',
-        recordCount: 0,
-        message: 'コレクション未初期化',
-      })
-    }
+    const tableStats = [
+      {
+        source: '国会会議録API',
+        status: kokkaiStatus,
+        recordCount: recordCount,
+        lastSync: kokkaiLastSync,
+        message: kokkaiMeta
+          ? `${kokkaiMeta.added ?? 0}件追加・${kokkaiMeta.skipped ?? 0}件スキップ`
+          : recordCount > 0
+          ? `${recordCount}件取得済み`
+          : '/api/sync を実行して同期してください',
+      },
+      {
+        source: '候補者データ',
+        status: candidateCount > 0 ? 'success' : 'idle',
+        recordCount: candidateCount,
+        lastSync: null,
+        message: candidateCount > 0
+          ? `${candidateCount}名の議員データ`
+          : '/api/candidates/seed を実行してください',
+      },
+      {
+        source: '政党データ',
+        status: partyCount > 0 ? 'success' : 'idle',
+        recordCount: partyCount,
+        lastSync: null,
+        message: partyCount > 0
+          ? `${partyCount}政党`
+          : 'Firestoreにデータを追加してください',
+      },
+    ]
 
     return NextResponse.json({
       success: true,
@@ -71,20 +77,18 @@ export async function GET() {
     })
   } catch (error) {
     console.error('[API] Sync status error:', error)
-    
     return NextResponse.json(
       {
         success: true,
         sources: [
           {
-            source: 'database',
-            status: 'initializing',
+            source: 'Firestore',
+            status: 'error',
             recordCount: 0,
-            message: 'Firestoreデータベースを初期化中です',
+            message: error instanceof Error ? error.message : '不明なエラー',
           }
         ],
         totalSources: 1,
-        error: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 200 }
     )
