@@ -48,18 +48,25 @@ export async function syncSpeechesToFirestore(
         continue
       }
 
+      // undefined は Firestore に書き込めないため null に変換
+      const sanitize = (v: unknown) => (v === undefined ? null : v)
+
       batch.set(ref, {
-        speech_id: speech.speechID,
-        speaker: speech.speaker,
-        speaker_group: speech.speakerGroup,
-        speaker_position: speech.speakerPosition,
-        name_of_house: speech.nameOfHouse,
-        name_of_meeting: speech.nameOfMeeting,
-        session: speech.session,
-        date: speech.date,
-        speech_content: speech.speech,
-        url: speech.url,
-        meeting_url: speech.meetingURL,
+        speech_id: sanitize(speech.speechID),
+        speaker: sanitize(speech.speaker),
+        speaker_group: sanitize(speech.speakerGroup),
+        speaker_position: sanitize(speech.speakerPosition),
+        name_of_house: sanitize(speech.nameOfHouse),
+        name_of_meeting: sanitize(speech.nameOfMeeting),
+        session: sanitize(speech.session),
+        date: sanitize(speech.date),
+        speech_content: sanitize(speech.speech),
+        url: sanitize(speech.url),
+        meeting_url: sanitize(speech.meetingURL),
+        pdf_url: sanitize(speech.pdfURL),
+        speaker_yomi: sanitize(speech.speakerYomi),
+        speaker_role: sanitize(speech.speakerRole),
+        closing: sanitize(speech.closing),
         synced_at: serverTimestamp(),
       })
 
