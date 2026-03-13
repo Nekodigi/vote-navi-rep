@@ -49,31 +49,36 @@ export default function Home() {
       id: 'diagnosis',
       icon: BarChart2,
       title: 'AIスタンス診断',
-      description: '自然な言葉からあなたの政治的価値観を分析'
+      description: '自然な言葉からあなたの政治的価値観を分析',
+      href: '/diagnosis'
     },
     {
       id: 'policies',
       icon: BarChart2,
       title: '政策比較ダッシュボード',
-      description: '5つの軸で各党の政策を比較'
+      description: '5つの軸で各党の政策をわかりやすく比較',
+      href: '/policy-comparison'
     },
     {
       id: 'candidates',
       icon: Users,
       title: '次世代候補者名鑑',
-      description: 'デジタル時代の候補者情報を一覧表示'
+      description: 'デジタル時代の候補者情報を一覧表示',
+      href: '/candidates'
     },
     {
       id: 'sources',
       icon: FileText,
       title: '一次情報モード',
-      description: 'メディアを通さない公式情報を確認'
+      description: 'メディアを通さない公式情報を確認',
+      href: '/sources'
     },
     {
       id: 'district',
       icon: MapIcon,
       title: '選挙区自動判定',
-      description: '位置情報から選挙区を自動判定'
+      description: '位置情報から選挙区を自動判定',
+      href: '/district'
     }
   ];
 
@@ -147,9 +152,9 @@ export default function Home() {
             {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <button
+                <Link
                   key={feature.id}
-                  onClick={() => setSelectedFeature(feature.id)}
+                  href={feature.href || '#'}
                   className="bg-gradient-to-br from-white to-slate-50/50 rounded-3xl p-8 border border-slate-200/60 hover:shadow-2xl hover:border-indigo-400 hover:from-indigo-50/50 transition-all text-left space-y-6 group h-full flex flex-col"
                 >
                   <div className="w-14 h-14 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition-all">
@@ -162,7 +167,7 @@ export default function Home() {
                   <div className="text-indigo-600 font-bold text-sm flex items-center gap-2 group-hover:gap-3 transition-all">
                     詳しく見る <ChevronRight size={16} />
                   </div>
-                </button>
+                </Link>
               );
             })}
           </div>
@@ -215,21 +220,21 @@ export default function Home() {
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">2 / 5</p>
                   <h3 className="text-4xl font-black leading-tight">政策比較ダッシュボード</h3>
                   <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
-                    {summaries.policies || '5つの軸で各党の政策を比較できます。'}
+                    {summaries.policies || '各政党の政策スタンスをAIで要約。5つの政治軸ごとに、わかりやすく比較できます。'}
                   </p>
                 </div>
                 <ul className="space-y-4">
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">5軸レーダーチャート</span>
+                    <span className="text-lg text-slate-700">AI要約による政策説明</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">政策ランキング</span>
+                    <span className="text-lg text-slate-700">5軸での横断的比較</span>
                   </li>
                   <li className="flex items-start gap-4">
                     <span className="text-2xl font-black text-indigo-600 flex-shrink-0">✓</span>
-                    <span className="text-lg text-slate-700">時系列追跡</span>
+                    <span className="text-lg text-slate-700">キーワード化された特徴</span>
                   </li>
                 </ul>
               </div>
