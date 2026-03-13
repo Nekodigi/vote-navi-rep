@@ -22,12 +22,16 @@ async function syncRecentSpeeches(): Promise<{ added: number; skipped: number }>
     const endDate = new Date()
     const startDate = new Date(endDate.getTime() - 90 * 24 * 60 * 60 * 1000)
 
-    console.log(`[Sync] Fetching speeches from ${startDate.toISOString().split('T')[0]} to ${endDate.toISOString().split('T')[0]}`)
+    // 日付をYYYY-MM-DD形式に統一
+    const fromDate = startDate.toISOString().split('T')[0]
+    const untilDate = endDate.toISOString().split('T')[0]
+
+    console.log(`[Sync] Fetching speeches from ${fromDate} to ${untilDate}`)
 
     const result = await searchKokkaiSpeeches({
-      from: startDate.toISOString().split('T')[0],
-      until: endDate.toISOString().split('T')[0],
-      maximumRecords: 500,
+      from: fromDate,
+      until: untilDate,
+      maximumRecords: 100, // Kokkai APIの最大値は100
     })
     const speeches = result.speechRecord ?? []
 
