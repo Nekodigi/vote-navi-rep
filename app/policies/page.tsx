@@ -3,14 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, RefreshCw, Loader, ExternalLink, Search } from 'lucide-react';
-
-const BackgroundDecorative = () => (
-  <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-100/20 rounded-full blur-3xl" />
-    <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-100/20 rounded-full blur-3xl" />
-  </div>
-);
+import { PoliciesBackground } from '@/components/DynamicBackgrounds';
 
 const POLICY_KEYWORDS: Record<string, { label: string; query: string }> = {
   economy:     { label: '経済',        query: '経済 財政 税' },
@@ -85,7 +78,7 @@ export default function PoliciesPage() {
 
   return (
     <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
-      <BackgroundDecorative />
+      <PoliciesBackground />
 
       <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">

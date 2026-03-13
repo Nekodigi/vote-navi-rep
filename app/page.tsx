@@ -1,6 +1,6 @@
 'use client';
 
-// Force rebuild - cache bust hydration fix v7: 2026-03-13
+// Force rebuild - dynamic backgrounds v8: 2026-03-13
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ import { BarChart2, Users, FileText, MapIcon, ChevronRight, RefreshCw, CheckCirc
 import { DataSyncDashboard } from '@/components/DataSyncDashboard';
 import { ParliamentaryRecordsList } from '@/components/ParliamentaryRecordsList';
 import { PolicyComparisonVisualization, CandidateProfileVisualization, SourcesVisualization, DistrictVisualization } from '@/components/FeatureVisualizations';
+import { DynamicBackgroundGradient } from '@/components/DynamicBackgrounds';
 
 export default function Home() {
   const [selectedFeature, setSelectedFeature] = useState(null);
@@ -129,11 +130,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white via-indigo-50/30 to-white text-slate-900">
-      {/* 動的背景エレメント */}
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-gradient-to-br from-indigo-300/20 to-purple-300/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/3 left-1/3 w-96 h-96 bg-gradient-to-tr from-violet-300/20 to-indigo-300/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1.5s' }} />
-      </div>
+      <DynamicBackgroundGradient />
 
       <section className="min-h-screen flex items-center justify-center py-24 px-8 relative z-10">
         <div className="max-w-4xl mx-auto text-center space-y-8">
@@ -295,7 +292,7 @@ export default function Home() {
               <div className="space-y-8">
                 <div className="space-y-4">
                   <p className="text-indigo-600 font-black text-sm uppercase tracking-widest">4 / 5</p>
-                  <h3 className="text-4xl font-black leading-tight">一次情���モード</h3>
+                  <h3 className="text-4xl font-black leading-tight">一次情�����モード</h3>
                   <p className="text-xl text-slate-600 leading-relaxed" suppressHydrationWarning>
                     {summaries.sources || '官報や国会生中継など一次情報をダイレクトに提供します。'}
                   </p>

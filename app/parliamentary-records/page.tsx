@@ -3,14 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Search, Loader, ExternalLink, Calendar, User } from 'lucide-react';
-
-const BackgroundDecorative = () => (
-  <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-100/20 rounded-full blur-3xl" />
-    <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-100/20 rounded-full blur-3xl" />
-  </div>
-);
+import { SourcesBackground } from '@/components/DynamicBackgrounds';
 
 // 国会会議録検索システム API を使用して発言を検索
 const searchParliamentaryRecords = async (candidateName) => {
@@ -116,8 +109,8 @@ export default function ParliamentaryRecordsPage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
-      <BackgroundDecorative />
+    <div className="min-h-screen text-slate-900 selection:bg-orange-100 relative">
+      <SourcesBackground />
 
       <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">

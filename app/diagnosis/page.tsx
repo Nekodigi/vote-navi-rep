@@ -3,14 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Loader } from 'lucide-react';
-
-const BackgroundDecorative = () => (
-  <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-100/20 rounded-full blur-3xl" />
-    <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-100/20 rounded-full blur-3xl" />
-  </div>
-);
+import { DiagnosisBackground } from '@/components/DynamicBackgrounds';
 
 const AXIS_LABELS: Record<string, { label: string; low: string; high: string }> = {
   economy:     { label: '経済政策',    low: '大きな政府',    high: '市場重視' },
@@ -69,7 +62,7 @@ export default function DiagnosisPage() {
 
   return (
     <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
-      <BackgroundDecorative />
+      <DiagnosisBackground />
 
       <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">

@@ -3,14 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, FileText, ExternalLink, Info, Search, Loader, RefreshCw } from 'lucide-react';
-
-const BackgroundDecorative = () => (
-  <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-gradient-to-br from-slate-50 to-white" />
-    <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-100/20 rounded-full blur-3xl" />
-    <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-100/20 rounded-full blur-3xl" />
-  </div>
-);
+import { SourcesBackground } from '@/components/DynamicBackgrounds';
 
 interface Speech {
   speechID: string;
@@ -28,49 +21,10 @@ export default function SourcesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [inputValue, setInputValue] = useState('');
-  const [totalCount, setTotalCount] = useState(0);
-
-  const fetchSpeeches = useCallback(async (query?: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams({ maximumRecords: '20' });
-      if (query) params.set('any', query);
-
-      const response = await fetch(`/api/kokkai/search?${params}`);
-      if (!response.ok) throw new Error('データの取得に失敗しました');
-      const data = await response.json();
-
-      if (!data.success) throw new Error(data.error || 'APIエラー');
-      setSpeeches(data.speeches ?? []);
-      setTotalCount(data.numberOfRecords ?? 0);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '不明なエラーが発生しました');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchSpeeches();
-  }, [fetchSpeeches]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchQuery(inputValue);
-    fetchSpeeches(inputValue || undefined);
-  };
-
-  const handleReset = () => {
-    setInputValue('');
-    setSearchQuery('');
-    fetchSpeeches();
-  };
 
   return (
-    <div className="min-h-screen text-slate-900 selection:bg-indigo-100 relative">
-      <BackgroundDecorative />
+    <div className="min-h-screen text-slate-900 selection:bg-orange-100 relative">
+      <SourcesBackground />
 
       <header className="border-b border-slate-200/40 backdrop-blur-2xl sticky top-0 z-40 bg-white/70">
         <div className="max-w-6xl mx-auto px-8 py-6 flex items-center justify-between">
