@@ -33,25 +33,39 @@ export async function POST(req: NextRequest) {
 このユーザーの政治的スタンスを分析してください。`,
       });
 
-      // Calculate party matching
+      // Calculate party matching with proper distance-based scoring
       const parties = (policiesData as any).parties || {};
       const partyRankings = Object.entries(parties)
         .map(([name, partyData]: [string, any]) => {
+          const pVector = partyData.vector || {
+            economy: 0,
+            government: 0,
+            society: 0,
+            national: 0,
+            reform: 0,
+          };
+
+          // Calculate Euclidean distance
           const distance = Math.sqrt(
-            Math.pow(vector.economy - (partyData.vector?.economy || 0), 2) +
-            Math.pow(vector.government - (partyData.vector?.government || 0), 2) +
-            Math.pow(vector.society - (partyData.vector?.society || 0), 2) +
-            Math.pow(vector.national - (partyData.vector?.national || 0), 2) +
-            Math.pow(vector.reform - (partyData.vector?.reform || 0), 2)
+            Math.pow(vector.economy - pVector.economy, 2) +
+            Math.pow(vector.government - pVector.government, 2) +
+            Math.pow(vector.society - pVector.society, 2) +
+            Math.pow(vector.national - pVector.national, 2) +
+            Math.pow(vector.reform - pVector.reform, 2)
           );
 
-          const match = Math.max(0, Math.min(100, (1 / (1 + distance)) * 100));
+          // Convert distance to 0-100 match score
+          // Max distance is sqrt(5 * 4) = 4.47, so normalize by that
+          const rawScore = Math.max(0, 100 * (1 - distance / 4.47));
+          
+          // Round to 1 decimal place for display
+          const score = Math.round(rawScore * 10) / 10;
 
           return {
             party: name,
-            score: match,
-            explanation: partyData.matchExplanation || `${name}とは政策的に共通点があります。`,
-            alignedPolicies: partyData.policies?.slice(0, 3) || [],
+            score,
+            explanation: `${name}の政策方向性と比較して、あなたの回答は${score}%の相性度を示しています。`,
+            alignedPolicies: partyData.policies || [],
             color: partyData.color || '#6366f1',
           };
         })
@@ -88,25 +102,36 @@ export async function POST(req: NextRequest) {
 このスコアから、ユーザーの政治的スタンスを分析してください。`,
       });
 
-      // Calculate party matching (same as quick diagnosis)
+      // Calculate party matching
       const parties = (policiesData as any).parties || {};
       const partyRankings = Object.entries(parties)
         .map(([name, partyData]: [string, any]) => {
+          const pVector = partyData.vector || {
+            economy: 0,
+            government: 0,
+            society: 0,
+            national: 0,
+            reform: 0,
+          };
+
+          // Calculate Euclidean distance
           const distance = Math.sqrt(
-            Math.pow(vector.economy - (partyData.vector?.economy || 0), 2) +
-            Math.pow(vector.government - (partyData.vector?.government || 0), 2) +
-            Math.pow(vector.society - (partyData.vector?.society || 0), 2) +
-            Math.pow(vector.national - (partyData.vector?.national || 0), 2) +
-            Math.pow(vector.reform - (partyData.vector?.reform || 0), 2)
+            Math.pow(vector.economy - pVector.economy, 2) +
+            Math.pow(vector.government - pVector.government, 2) +
+            Math.pow(vector.society - pVector.society, 2) +
+            Math.pow(vector.national - pVector.national, 2) +
+            Math.pow(vector.reform - pVector.reform, 2)
           );
 
-          const match = Math.max(0, Math.min(100, (1 / (1 + distance)) * 100));
+          // Convert distance to 0-100 match score
+          const rawScore = Math.max(0, 100 * (1 - distance / 4.47));
+          const score = Math.round(rawScore * 10) / 10;
 
           return {
             party: name,
-            score: match,
-            explanation: partyData.matchExplanation || `${name}とは政策的に共通点があります。`,
-            alignedPolicies: partyData.policies?.slice(0, 3) || [],
+            score,
+            explanation: `${name}の政策方向性と比較して、あなたの回答は${score}%の相性度を示しています。`,
+            alignedPolicies: partyData.policies || [],
             color: partyData.color || '#6366f1',
           };
         })

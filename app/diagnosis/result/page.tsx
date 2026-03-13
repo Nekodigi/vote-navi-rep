@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, RotateCcw, Share2, Download } from 'lucide-react';
+import { ChevronLeft, RotateCcw } from 'lucide-react';
 import { DiagnosisBackground } from '@/components/DynamicBackgrounds';
-import { PolicyComparisonVisualization } from '@/components/FeatureVisualizations';
+import { PolicyComparisonVisualization, RadarChartVisualization } from '@/components/FeatureVisualizations';
 
 interface DiagnosisResult {
   partyRankings: Array<{
@@ -15,6 +15,7 @@ interface DiagnosisResult {
     color: string;
   }>;
   reasoning: string;
+  vector?: Record<string, number>;
   ideologyPosition?: { x: number; y: number };
 }
 
@@ -111,7 +112,11 @@ export default function DiagnosisResultPage() {
           <div className="space-y-4">
             <h2 className="text-2xl font-black">あなたの政治的スタンス</h2>
             <div className="bg-white border-2 border-slate-200 rounded-2xl p-8">
-              <PolicyComparisonVisualization />
+              {result.vector ? (
+                <RadarChartVisualization vector={result.vector} />
+              ) : (
+                <PolicyComparisonVisualization />
+              )}
             </div>
           </div>
 
@@ -120,51 +125,48 @@ export default function DiagnosisResultPage() {
             <h2 className="text-2xl font-black">相性ランキング</h2>
 
             <div className="space-y-4">
-              {result.partyRankings.slice(0, 8).map((party, idx) => {
-                const matchRate = Math.min(100, Math.max(0, party.score));
-
-                return (
-                  <div
-                    key={idx}
-                    className="bg-white border-2 border-slate-200 rounded-2xl p-8 hover:shadow-lg transition-all space-y-6"
-                  >
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm"
-                            style={{ backgroundColor: party.color }}
-                          >
-                            {idx + 1}
-                          </div>
-                          <h3 className="text-2xl font-black text-slate-900">{party.party}</h3>
+              {result.partyRankings.slice(0, 8).map((party, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white border-2 border-slate-200 rounded-2xl p-8 hover:shadow-lg transition-all space-y-6"
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-sm"
+                          style={{ backgroundColor: party.color }}
+                        >
+                          {idx + 1}
                         </div>
-                      </div>
-                      <div className="flex-shrink-0 text-right space-y-1">
-                        <div className="text-4xl font-black" style={{ color: party.color }}>
-                          {matchRate}%
-                        </div>
-                        <p className="text-xs font-bold text-slate-500 uppercase">相性度</p>
+                        <h3 className="text-2xl font-black text-slate-900">{party.party}</h3>
                       </div>
                     </div>
-
-                    {/* Match Bar */}
-                    <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${matchRate}%`, backgroundColor: party.color }}
-                      />
-                    </div>
-
-                    {/* Explanation */}
-                    <div className="border-t border-slate-200 pt-6 space-y-4">
-                      <div className="space-y-3">
-                        <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-                          なぜこの相性度なのか
-                        </p>
-                        <p className="text-base text-slate-800 leading-relaxed">{party.explanation}</p>
+                    <div className="flex-shrink-0 text-right space-y-1">
+                      <div className="text-4xl font-black" style={{ color: party.color }}>
+                        {party.score}%
                       </div>
+                      <p className="text-xs font-bold text-slate-500 uppercase">相性度</p>
+                    </div>
+                  </div>
+
+                  {/* Match Bar */}
+                  <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${party.score}%`, backgroundColor: party.color }}
+                    />
+                  </div>
+
+                  {/* Explanation */}
+                  <div className="border-t border-slate-200 pt-6 space-y-4">
+                    <div className="space-y-3">
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-widest">
+                        なぜこの相性度なのか
+                      </p>
+                      <p className="text-base text-slate-800 leading-relaxed">{party.explanation}</p>
+                    </div>
 
                       {/* Aligned Policies */}
                       {party.alignedPolicies && party.alignedPolicies.length > 0 && (
