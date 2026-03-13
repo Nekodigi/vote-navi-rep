@@ -45,16 +45,26 @@ export function DataSyncDashboard() {
     setIsSyncing(true)
     setSyncResult(null)
     try {
+      console.log('[v0] Starting manual sync...')
       const response = await fetch('/api/sync')
       const data = await response.json()
+      
+      console.log('[v0] Sync response:', data)
+      
       if (data.success) {
         const result = data.results?.[0]
         setSyncResult(`同期完了: ${result?.added ?? 0}件追加、${result?.skipped ?? 0}件スキップ`)
-        await fetchSyncStatus()
+        
+        // Firestoreの最新データをUIに反映
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('parliamentary-records-synced'))
+          fetchSyncStatus()
+        }, 1000)
       } else {
         setSyncResult(`エラー: ${data.error}`)
       }
     } catch (error) {
+      console.error('[v0] Sync error:', error)
       setSyncResult('同期中にエラーが発生しました')
     } finally {
       setIsSyncing(false)

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { ExternalLink, ChevronDown, ChevronUp, Search } from 'lucide-react'
 import { useParliamentaryRecords, useParliamentaryRecordsBySpeaker, ParliamentaryRecord } from '@/lib/hooks/use-parliamentary-records'
 
@@ -79,11 +79,22 @@ export function ParliamentaryRecordsList({
   const [searchQuery, setSearchQuery] = useState('')
   const [activeSpeaker, setActiveSpeaker] = useState<string | null>(speakerName ?? null)
 
-  const { records: allRecords, isLoading: allLoading } = useParliamentaryRecords(undefined, limit)
+  const { records: allRecords, isLoading: allLoading, mutate: mutateAll } = useParliamentaryRecords(undefined, limit)
   const { records: speakerRecords, isLoading: speakerLoading } = useParliamentaryRecordsBySpeaker(activeSpeaker)
 
   const records = activeSpeaker ? speakerRecords : allRecords
   const isLoading = activeSpeaker ? speakerLoading : allLoading
+
+  // 同期完了時にUIを更新
+  useEffect(() => {
+    const handleSync = () => {
+      console.log('[v0] Parliamentary records synced, refreshing UI...')
+      mutateAll() // SWRのキャッシュを再取得
+    }
+    
+    window.addEventListener('parliamentary-records-synced', handleSync)
+    return () => window.removeEventListener('parliamentary-records-synced', handleSync)
+  }, [mutateAll])
 
   const filtered = searchQuery
     ? records.filter(r =>
