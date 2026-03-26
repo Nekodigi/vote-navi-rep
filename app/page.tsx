@@ -1,6 +1,6 @@
 'use client';
 
-// Force rebuild - data size optimization v9: 2026-03-13
+// Force rebuild - data size optimization v10: 2026-03-26
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
