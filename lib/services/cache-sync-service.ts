@@ -117,6 +117,7 @@ export async function upsertDataBatch<T extends { id: string }>(
         error: error.message,
         inserted: 0,
         updated: 0,
+        total: 0,
       }))
     )
   )

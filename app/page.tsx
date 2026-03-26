@@ -17,7 +17,7 @@ const SourcesVisualization = dynamic(() => import('@/components/FeatureVisualiza
 const DistrictVisualization = dynamic(() => import('@/components/FeatureVisualizations').then(mod => ({ default: mod.DistrictVisualization })), { ssr: false, loading: () => <div className="w-full aspect-video bg-slate-100 rounded-3xl animate-pulse" /> });
 
 export default function Home() {
-  const [selectedFeature, setSelectedFeature] = useState(null);
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [summaries, setSummaries] = useState<Record<string, string>>({
     diagnosis: '価値観を分析してあなたに最適な政党を提案します。',
     policies: '5つの軸で各党の政策を比較できます。',
@@ -82,7 +82,7 @@ export default function Home() {
     }
   ];
 
-  const featureDetails = {
+  const featureDetails: Record<string, { title: string; description: string; features: string[] }> = {
     diagnosis: {
       title: 'AI診断',
       description: 'あなたの価値観を分析',

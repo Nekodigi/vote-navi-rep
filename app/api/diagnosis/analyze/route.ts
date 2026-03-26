@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     // 政党ベクターをPolicyVector形式に変換
     const partyVectors: Record<string, PolicyVector> = {}
     for (const [name, data] of Object.entries(policiesData.parties)) {
-      partyVectors[name] = normalizePolicyVector(data)
+      partyVectors[name] = normalizePolicyVector(data.vector)
     }
 
     const rankings = rankCandidates(userVector, partyVectors)

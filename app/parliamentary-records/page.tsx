@@ -8,7 +8,7 @@ import { ChevronLeft, Search, Loader, ExternalLink, Calendar, User } from 'lucid
 import { SourcesBackground } from '@/components/DynamicBackgrounds';
 
 // 国会会議録検索システム API を使用して発言を検索
-const searchParliamentaryRecords = async (candidateName) => {
+const searchParliamentaryRecords = async (candidateName: string) => {
   try {
     // Firestoreから実際のデータを取得
     const response = await fetch('/api/parliamentary-records/search', {
@@ -23,7 +23,7 @@ const searchParliamentaryRecords = async (candidateName) => {
       
       // データがある場合はそれを返す
       if (records.length > 0) {
-        return records.map(record => ({
+        return records.map((record: Record<string, string>) => ({
           id: record.speech_id,
           sessionName: `${record.name_of_house || '衆議院'} ${record.date || ''}`,
           date: record.date || new Date().toLocaleDateString('ja-JP'),
@@ -47,12 +47,12 @@ const searchParliamentaryRecords = async (candidateName) => {
       const records = data.records || [];
       
       // 候補者名で絞り込み
-      const filtered = records.filter(r => 
+      const filtered = records.filter((r: Record<string, string>) =>
         r.speaker && r.speaker.includes(candidateName)
       ).slice(0, 10);
       
       if (filtered.length > 0) {
-        return filtered.map(record => ({
+        return filtered.map((record: Record<string, string>) => ({
           id: record.speech_id,
           sessionName: `${record.name_of_house || '衆議院'} ${record.date || ''}`,
           date: record.date || new Date().toLocaleDateString('ja-JP'),
@@ -73,12 +73,12 @@ const searchParliamentaryRecords = async (candidateName) => {
 export default function ParliamentaryRecordsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState(null);
-  const [error, setError] = useState(null);
+  const [searchResults, setSearchResults] = useState<{ candidateName: string; records: { id: string; sessionName: string; date: string; topic: string; excerpt: string; recordUrl: string }[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const candidateSuggestions = ['田中太郎', '佐藤花子', '鈴木次郎'];
 
-  const handleSearch = async (e) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) {
       setError('候補者名を入力してください');
